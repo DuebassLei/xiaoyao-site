@@ -1,0 +1,103 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+
+import { ArticleCard } from '@/components/articles/ArticleCard'
+import { PromptCard } from '@/components/prompts/PromptCard'
+import { ToolCard } from '@/components/tools/ToolCard'
+import { Container } from '@/components/ui/Container'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { SearchInput } from '@/components/ui/SearchInput'
+import { getArticles, getPrompts, getTools } from '@/lib/data'
+
+export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+  title: '搜索',
+  description: '搜索小钥的小站里的 AI 工具、提示词和文章笔记。',
+}
+
+type PageProps = { searchParams: Promise<{ q?: string }> }
+
+export default async function SearchPage({ searchParams }: PageProps) {
+  const { q = '' } = await searchParams
+  const keyword = q.trim()
+
+  const [tools, articles, prompts] = keyword
+    ? await Promise.all([
+        getTools({ q: keyword, limit: 6 }),
+        getArticles({ q: keyword, limit: 3 }),
+        getPrompts({ q: keyword, limit: 3 }),
+      ])
+    : [null, null, null]
+
+  const total = (tools?.totalDocs || 0) + (articles?.totalDocs || 0) + (prompts?.totalDocs || 0)
+
+  return (
+    <Container className="py-10 sm:py-14">
+      <div className="mx-auto max-w-2xl text-center">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-teal-deep">Search</p>
+        <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">搜索小站</h1>
+        <p className="mt-3 text-sm text-muted">工具、提示词、文章，一次搜完。</p>
+        <div className="mt-6">
+          <SearchInput action="/search" defaultValue={keyword} placeholder="输入关键词，比如 写作、Claude、提示词" />
+        </div>
+      </div>
+
+      {!keyword && (
+        <div className="mx-auto mt-10 max-w-2xl">
+          <EmptyState title="输入关键词开始搜索" description="可以搜工具名称、分类、提示词标题或文章内容。" />
+        </div>
+      )}
+
+      {keyword && (
+        <div className="mt-10">
+          <p className="text-sm text-muted">
+            关键词「<span className="font-bold text-ink">{keyword}</span>」，共找到 {total} 条结果。
+          </p>
+
+          {total === 0 && (
+            <div className="mt-6">
+              <EmptyState title="没有找到相关内容" description="换个更短的关键词，或者去工具库按分类逛逛。" />
+            </div>
+          )}
+
+          {tools && tools.docs.length > 0 && (
+            <section className="mt-8">
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="text-xl font-extrabold">AI 工具</h2>
+                <Link href={`/tools?q=${encodeURIComponent(keyword)}`} className="text-sm font-semibold text-teal-deep">查看全部 →</Link>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {tools.docs.map((tool) => <ToolCard key={tool.id} tool={tool} />)}
+              </div>
+            </section>
+          )}
+
+          {articles && articles.docs.length > 0 && (
+            <section className="mt-10">
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="text-xl font-extrabold">文章笔记</h2>
+                <Link href={`/articles?q=${encodeURIComponent(keyword)}`} className="text-sm font-semibold text-teal-deep">查看全部 →</Link>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {articles.docs.map((article, index) => <ArticleCard key={article.id} article={article} index={index} />)}
+              </div>
+            </section>
+          )}
+
+          {prompts && prompts.docs.length > 0 && (
+            <section className="mt-10">
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="text-xl font-extrabold">提示词</h2>
+                <Link href={`/prompts?q=${encodeURIComponent(keyword)}`} className="text-sm font-semibold text-teal-deep">查看全部 →</Link>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {prompts.docs.map((prompt) => <PromptCard key={prompt.id} prompt={prompt} />)}
+              </div>
+            </section>
+          )}
+        </div>
+      )}
+    </Container>
+  )
+}

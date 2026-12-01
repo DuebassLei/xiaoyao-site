@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+.git
+.gitignore
+data
+public/media
+.env
+*.log
+agent-session.jsonl

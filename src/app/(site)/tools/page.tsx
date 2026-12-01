@@ -1,0 +1,102 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+
+import { ToolCard } from '@/components/tools/ToolCard'
+import { Container } from '@/components/ui/Container'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { Pagination } from '@/components/ui/Pagination'
+import { SearchInput } from '@/components/ui/SearchInput'
+import { getCategories, getTools } from '@/lib/data'
+
+export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+  title: 'AI 工具',
+  description: '按分类浏览 AI 工具，找到适合自己工作流的那一个。',
+}
+
+type PageProps = {
+  searchParams: Promise<{ category?: string; q?: string; page?: string }>
+}
+
+export default async function ToolsPage({ searchParams }: PageProps) {
+  const params = await searchParams
+  const page = Math.max(1, Number(params.page) || 1)
+  const [categories, tools] = await Promise.all([
+    getCategories(),
+    getTools({ category: params.category, q: params.q, page, limit: 12 }),
+  ])
+
+  const activeCategory = categories.find((item) => item.slug === params.category)
+
+  return (
+    <Container className="py-10 sm:py-14">
+      <div className="max-w-2xl">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-teal-deep">Toolbox</p>
+        <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">
+          {activeCategory ? `${activeCategory.emoji} ${activeCategory.name}` : 'AI 工具'}
+        </h1>
+        <p className="mt-3 text-sm leading-7 text-muted">
+          {activeCategory?.description || '按分类和关键词筛选，找到真正能省时间的工具。本站只做介绍和官网链接，不提供账号、代充或破解服务。'}
+        </p>
+      </div>
+
+      <div className="mt-7 max-w-2xl">
+        <SearchInput
+          action="/tools"
+          defaultValue={params.q}
+          placeholder="搜索工具名称、简介或分类"
+          hidden={{ category: params.category }}
+        />
+      </div>
+
+      <div className="no-scrollbar mt-6 flex gap-2 overflow-x-auto pb-1">
+        <Link
+          href="/tools"
+          className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
+            !params.category ? 'bg-ink text-white' : 'border border-line bg-white text-ink hover:border-teal-deep'
+          }`}
+        >
+          全部
+        </Link>
+        {categories.map((category) => (
+          <Link
+            key={category.id}
+            href={`/tools?category=${category.slug}`}
+            className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
+              params.category === category.slug
+                ? 'bg-ink text-white'
+                : 'border border-line bg-white text-ink hover:border-teal-deep'
+            }`}
+          >
+            {category.emoji} {category.name}
+          </Link>
+        ))}
+      </div>
+
+      <div className="mt-6 flex items-center justify-between text-sm text-muted">
+        <span>共 {tools.totalDocs} 个工具</span>
+        {params.q && <span>关键词：{params.q}</span>}
+      </div>
+
+      {tools.docs.length > 0 ? (
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {tools.docs.map((tool) => (
+            <ToolCard key={tool.id} tool={tool} />
+          ))}
+        </div>
+      ) : (
+        <div className="mt-6">
+          <EmptyState title="没有找到匹配的工具" description="换个关键词或分类试试。" />
+        </div>
+      )}
+
+      <Pagination
+        page={tools.page}
+        totalPages={tools.totalPages}
+        basePath="/tools"
+        params={{ category: params.category, q: params.q }}
+      />
+    </Container>
+  )
+}

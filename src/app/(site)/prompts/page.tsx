@@ -1,0 +1,83 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+
+import { PromptCard } from '@/components/prompts/PromptCard'
+import { Container } from '@/components/ui/Container'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { Pagination } from '@/components/ui/Pagination'
+import { SearchInput } from '@/components/ui/SearchInput'
+import { getPrompts, getTags } from '@/lib/data'
+
+export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+  title: '提示词',
+  description: '可以直接复制使用的 AI 提示词，覆盖写作、学习、编程和图像。',
+}
+
+type PageProps = {
+  searchParams: Promise<{ q?: string; page?: string; tag?: string }>
+}
+
+export default async function PromptsPage({ searchParams }: PageProps) {
+  const params = await searchParams
+  const page = Math.max(1, Number(params.page) || 1)
+  const [prompts, tags] = await Promise.all([
+    getPrompts({ q: params.q, page, limit: 12, tag: params.tag }),
+    getTags(),
+  ])
+
+  return (
+    <Container className="py-10 sm:py-14">
+      <div className="max-w-2xl">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-teal-deep">Prompts</p>
+        <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">提示词</h1>
+        <p className="mt-3 text-sm leading-7 text-muted">
+          这些是我自己常用的提示词模板。复制后按你的任务改一改，比追求“万能提示词”更有效。
+        </p>
+      </div>
+
+      <div className="mt-7 max-w-2xl">
+        <SearchInput action="/prompts" defaultValue={params.q} placeholder="搜索提示词标题、简介或正文" hidden={{ tag: params.tag }} />
+      </div>
+
+      <div className="no-scrollbar mt-6 flex gap-2 overflow-x-auto pb-1">
+        <Link
+          href="/prompts"
+          className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
+            !params.tag ? 'bg-ink text-white' : 'border border-line bg-white hover:border-teal-deep'
+          }`}
+        >
+          全部
+        </Link>
+        {tags.map((tag) => (
+          <Link
+            key={tag.id}
+            href={`/prompts?tag=${tag.slug}`}
+            className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
+              params.tag === tag.slug ? 'bg-ink text-white' : 'border border-line bg-white hover:border-teal-deep'
+            }`}
+          >
+            #{tag.name}
+          </Link>
+        ))}
+      </div>
+
+      <div className="mt-6 text-sm text-muted">共 {prompts.totalDocs} 个提示词</div>
+
+      {prompts.docs.length > 0 ? (
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {prompts.docs.map((prompt) => (
+            <PromptCard key={prompt.id} prompt={prompt} />
+          ))}
+        </div>
+      ) : (
+        <div className="mt-6">
+          <EmptyState title="还没有匹配的提示词" description="换个关键词或标签试试。" />
+        </div>
+      )}
+
+      <Pagination page={prompts.page} totalPages={prompts.totalPages} basePath="/prompts" params={{ q: params.q, tag: params.tag }} />
+    </Container>
+  )
+}

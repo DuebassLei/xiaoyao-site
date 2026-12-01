@@ -1,0 +1,59 @@
+import type { CollectionConfig } from 'payload'
+
+import { isAdminOrEditor, publishedOrAdmin } from './access'
+import { publishedAtField, seoFields, slugField, sortField, statusField } from './fields'
+
+export const Prompts: CollectionConfig = {
+  slug: 'prompts',
+  labels: { singular: '提示词', plural: '提示词' },
+  admin: {
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'model', 'status', 'publishedAt'],
+    group: '内容',
+  },
+  access: {
+    read: publishedOrAdmin,
+    create: isAdminOrEditor,
+    update: isAdminOrEditor,
+    delete: isAdminOrEditor,
+  },
+  fields: [
+    { name: 'title', type: 'text', label: '标题', required: true },
+    slugField,
+    { name: 'description', type: 'textarea', label: '简介', maxLength: 300 },
+    {
+      name: 'prompt',
+      type: 'textarea',
+      label: '提示词正文',
+      required: true,
+      admin: { rows: 16 },
+    },
+    {
+      name: 'model',
+      type: 'select',
+      label: '适用模型',
+      hasMany: true,
+      options: [
+        { label: '通用', value: 'general' },
+        { label: 'ChatGPT', value: 'chatgpt' },
+        { label: 'Claude', value: 'claude' },
+        { label: 'Gemini', value: 'gemini' },
+        { label: 'DeepSeek', value: 'deepseek' },
+        { label: 'Midjourney', value: 'midjourney' },
+        { label: '即梦 / 可灵', value: 'video' },
+      ],
+    },
+    {
+      name: 'tags',
+      type: 'relationship',
+      relationTo: 'tags',
+      label: '标签',
+      hasMany: true,
+    },
+    { name: 'exampleImage', type: 'upload', relationTo: 'media', label: '示例图' },
+    sortField,
+    statusField,
+    publishedAtField,
+    seoFields,
+  ],
+}

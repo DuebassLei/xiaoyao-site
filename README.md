@@ -1,0 +1,241 @@
+# 小钥的小站
+
+个人备案的 AI 工具 / 提示词 / 学习笔记站点。
+
+- 前台：只读内容站，无注册、无评论、无投稿、无广告
+- 后台：单管理员 Payload CMS，维护工具、提示词、文章和单页
+- 技术栈：Next.js 16 + React 19 + Payload CMS 3 + SQLite + Tailwind CSS 4
+- 部署：Docker Compose + Caddy，一条命令上线
+
+## 本地启动
+
+要求 Node.js 24.22.3+（Payload 3.94 要求）。
+
+```bash
+npm install
+cp .env.example .env
+npm run seed
+npm run dev
+```
+
+打开：
+
+- 前台：http://localhost:3000
+- 后台：http://localhost:3000/admin
+
+默认管理员来自 `.env`：
+
+```text
+ADMIN_EMAIL=admin@xiaoyao.local
+ADMIN_PASSWORD=xiaoyao-admin-2026
+```
+
+首次登录后请立刻在后台修改密码。
+
+## 常用命令
+
+```bash
+npm run dev                # 开发
+npm run build              # 生产构建
+npm run start              # 生产启动
+npm run seed               # 初始化管理员和示例内容（可重复执行）
+npm run generate:types     # 修改 collections 后生成类型
+npm run generate:importmap # 修改后台组件后生成 import map
+```
+
+## 目录结构
+
+```text
+src/
+  app/
+    (site)/                前台页面
+    (payload)/             Payload 后台和 API
+    api/health             健康检查
+  collections/             Payload 内容模型
+  globals/                 站点设置
+  components/              页面组件
+  lib/data/                前台数据访问层
+  seed.ts                  初始化脚本
+  payload.config.ts        Payload 配置
+public/
+  logo.png                 站点 Logo
+  media/                   后台上传图片
+data/
+  payload.db               SQLite 数据库
+Dockerfile
+docker-compose.yml
+Caddyfile
+```
+
+## 内容管理
+
+后台左侧菜单：
+
+- **内容 → AI 工具**：名称、Logo、简介、官网、分类、标签、定价、平台、精选、状态
+- **内容 → 分类 / 标签**：维护筛选维度
+- **内容 → 文章笔记**：Markdown 正文，支持草稿/发布
+- **内容 → 提示词**：提示词正文、适用模型、标签
+- **内容 → 单页**：关于、隐私政策、免责声明
+- **系统 → 站点设置**：站名、Logo、备案号、联系邮箱
+- **系统 → 管理员**：后台账号
+
+发布状态：
+
+- `草稿`：前台不可见
+- `已发布`：前台可见
+
+`sort` 数字越小越靠前；`featured` 控制首页精选。
+
+## Docker 部署
+
+### 1. 准备服务器
+
+- 一台已备案的大陆服务器
+- 域名解析到服务器 IP
+- 安装 Docker 和 Docker Compose
+- 放行 80 / 443 端口
+
+### 2. 配置环境变量
+
+```bash
+cp .env.example .env
+```
+
+编辑 `.env`：
+
+```text
+DATABASE_URI=file:/app/data/payload.db
+PAYLOAD_SECRET=换成一串足够长的随机字符串
+NEXT_PUBLIC_SERVER_URL=https://你的域名
+SITE_DOMAIN=你的域名
+ADMIN_EMAIL=你的邮箱
+ADMIN_PASSWORD=一个强密码
+```
+
+`PAYLOAD_SECRET` 可以用：
+
+```bash
+openssl rand -base64 48
+```
+
+### 3. 构建并启动
+
+```bash
+docker compose up -d --build
+docker compose exec web npm run seed
+```
+
+打开 `https://你的域名/admin` 登录后台。
+
+Caddy 会自动申请 HTTPS 证书。首次启动如果证书申请失败，检查域名解析和 80/443 端口。
+
+### 4. 查看状态
+
+```bash
+docker compose ps
+docker compose logs -f web
+curl https://你的域名/api/health
+```
+
+### 5. 更新版本
+
+```bash
+git pull
+docker compose up -d --build
+```
+
+SQLite 数据和上传图片在 Docker named volume 里，重新构建不会丢。
+
+## 备份与恢复
+
+### 备份数据库
+
+```bash
+mkdir -p backups
+docker compose exec -T web sh -c 'cat /app/data/payload.db' > backups/payload-$(date +%F).db
+```
+
+### 备份图片
+
+```bash
+docker run --rm \
+  -v xiaoyao-site_xiaoyao_media:/media:ro \
+  -v "$PWD/backups":/backup \
+  alpine tar czf /backup/media-$(date +%F).tar.gz -C /media .
+```
+
+> 卷名前缀默认是项目目录名，可用 `docker volume ls` 确认。
+
+### 恢复
+
+```bash
+docker compose down
+docker run --rm -v xiaoyao-site_xiaoyao_data:/data -v "$PWD/backups":/backup alpine \
+  sh -c 'cp /backup/payload-2026-12-01.db /data/payload.db'
+docker compose up -d
+```
+
+恢复图片类似，把 tar 解压回 `xiaoyao_media` 卷。
+
+## 个人备案合规注意
+
+本站按“只读内容站 + 单管理员后台”设计，前台没有：
+
+- 用户注册 / 登录
+- 评论 / 留言 / 论坛
+- 公开投稿 / UGC 展示
+- 点赞 / 收藏 / 积分 / 会员
+- 广告 / 付费收录 / 返利链接
+- 在线 AI 生成或聊天服务
+- 新闻聚合 / 全文转载
+
+内容运营时注意：
+
+1. AI 工具只做介绍和官网链接，不提供账号代充、共享、破解、API 中转或绕过访问限制的服务。
+2. 不发布“翻墙”“机场”“破解版”“绿色版”等内容。
+3. 文章尽量原创；引用他人内容只做简短摘录并注明来源。
+4. AI 生成的图片或文字，在相应位置标注。
+5. 不放广告联盟、付费推广、CPS 返利链接。
+6. Footer 的 ICP 备案号和公安备案号在后台“站点设置”里填写。
+7. 网站名称、备案性质、实际内容保持一致。
+
+> 各省管局审核口径不同，最终以当地管局和云服务商要求为准。
+
+## 常见问题
+
+### 后台页面没有样式
+
+确认 `src/app/(payload)/layout.tsx` 顶部有：
+
+```ts
+import '@payloadcms/next/css'
+```
+
+### 修改了 collections 后类型报错
+
+```bash
+npm run generate:types
+npm run generate:importmap
+npm run build
+```
+
+### 上传图片 404
+
+确认 `public/media` 有写权限；Docker 部署时它挂载到 `xiaoyao_media` 卷。
+
+### SQLite 数据库锁住
+
+个人站写入很少，一般不会遇到。避免多个容器同时写同一个数据库文件。
+
+### 想换成 PostgreSQL
+
+Payload 支持切换 adapter。把 `@payloadcms/db-sqlite` 换成 `@payloadcms/db-postgres`，修改 `payload.config.ts` 的 `db` 配置和 `DATABASE_URI`，再补一个 postgres 服务即可。当前数据可以用脚本迁移。
+
+## 后续可以加
+
+- 搜索索引（Meilisearch / SQLite FTS5）
+- ISR 和按需 revalidate
+- 自托管 Umami 统计
+- RSS
+- 图片转 OSS/COS
+- Payload migrations

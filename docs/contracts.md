@@ -1,0 +1,200 @@
+# 小钥的小站 · 工程契约
+
+本文件是多个 Agent / 多人协作时的唯一接口约定。修改契约要先改这里，再改代码。
+
+## 1. 冻结的技术基线
+
+| 项 | 版本 / 选择 |
+|---|---|
+| Node.js | 24.22.3+ |
+| Next.js | 16.4.6（App Router） |
+| React | 19.3.1 |
+| Payload CMS | 3.94.2 |
+| 数据库 | SQLite（`@payloadcms/db-sqlite`） |
+| 样式 | Tailwind CSS 4 |
+| 部署 | Docker Compose + Caddy |
+| 后台路径 | `/admin` |
+| 语言 | 简体中文 |
+
+不要擅自升级 Next / Payload 大版本。
+
+## 2. 文件所有权
+
+| 文件 / 目录 | Owner |
+|---|---|
+| `package.json`、`package-lock.json` | Foundation |
+| `next.config.mjs`、`tsconfig.json`、`postcss.config.mjs` | Foundation |
+| `Dockerfile`、`docker-compose.yml`、`Caddyfile`、`.env.example` | Foundation |
+| `src/payload.config.ts` | CMS/Data |
+| `src/collections/**`、`src/globals/**` | CMS/Data |
+| `src/lib/data/**`、`src/lib/payload.ts` | CMS/Data |
+| `src/seed.ts`、`src/payload-types.ts` | CMS/Data |
+| `src/app/(payload)/**` | CMS/Data |
+| `src/app/globals.css` | Design |
+| `src/components/ui/**`、`src/components/layout/**` | Design |
+| `src/app/(site)/layout.tsx` | Design |
+| `src/app/(site)/page.tsx`、`tools/**`、`categories/**`、`search/**` | Tools 页面 |
+| `src/components/tools/**`、`src/components/home/**` | Tools 页面 |
+| `src/app/(site)/articles/**`、`prompts/**`、`about/**`、`privacy/**`、`disclaimer/**` | Content 页面 |
+| `src/components/articles/**`、`src/components/prompts/**` | Content 页面 |
+| `src/app/sitemap.ts`、`src/app/robots.ts` | Content 页面 |
+| `tests/**`、`scripts/qa/**`、`docs/qa/**` | QA |
+| `docs/**` | Orchestrator |
+
+规则：
+
+1. 一个文件同一时间只有一个 Owner。
+2. 需要改别人的文件，先提给 Orchestrator。
+3. `src/payload-types.ts` 是生成文件，页面只能 import，不能手改。
+4. 新增依赖统一走 Foundation。
+5. `src/app/(site)/layout.tsx` 只由 Design 修改。
+
+## 3. 内容模型
+
+```text
+users          管理员：email, password, name, role(admin/editor)
+media          图片：alt, caption, url, sizes
+categories     分类：name, slug, emoji, description, sort
+tags           标签：name, slug
+tools          工具：name, slug, tagline, description, logo, website,
+               category, tags, pricing, platforms, region, featured, sort,
+               status, publishedAt, seoTitle, seoDescription
+articles       文章：title, slug, type(note/tutorial/guide), excerpt, cover,
+               content(markdown), tags, featured, status, publishedAt, seo
+prompts        提示词：title, slug, description, prompt, model, tags,
+               exampleImage, sort, status, publishedAt, seo
+pages          单页：title, slug, content(markdown), status, seo
+site-settings  全局：siteName, tagline, description, logo, contactEmail,
+               icp, policeRecord, footerText
+```
+
+所有公开内容必须带 `status`，前台只展示 `published`。
+
+## 4. 权限契约
+
+- 公网：只读。
+- 后台：只有 `admin` / `editor` 能写。
+- `users` 集合只有已登录用户可读，只有管理员可创建/删除。
+- `media` 公网可读，只有管理员/编辑可上传。
+- 不提供公开注册、评论、投稿、点赞、收藏接口。
+
+## 5. 路由契约
+
+```text
+/                         首页
+/tools                    工具列表
+/tools/[slug]             工具详情
+/categories/[slug]        分类跳转 /tools?category=
+/articles                 文章列表
+/articles/[slug]          文章详情
+/prompts                  提示词列表
+/prompts/[slug]           提示词详情
+/search?q=                搜索
+/about                    关于
+/privacy                  隐私政策
+/disclaimer               免责声明
+/admin                    Payload 后台
+/api/health               健康检查
+/sitemap.xml              sitemap
+/robots.txt               robots
+```
+
+## 6. 数据访问层契约
+
+页面只能通过 `src/lib/data` 取数据：
+
+```ts
+getSiteSettings()
+getCategories()
+getTags()
+getTools({ category?, q?, page?, limit?, featured? })
+getToolBySlug(slug)
+getRelatedTools(categoryId, excludeId, limit?)
+getArticles({ q?, page?, limit?, featured?, tag? })
+getArticleBySlug(slug)
+getPrompts({ q?, page?, limit?, tag? })
+getPromptBySlug(slug)
+getPageBySlug(slug)
+getAllToolSlugs()
+getAllArticleSlugs()
+getAllPromptSlugs()
+```
+
+返回类型使用 `src/payload-types.ts` 中的 `Tool`、`Article`、`Prompt`、`Page`、`Category`、`Tag`、`SiteSetting`。
+
+## 7. UI 契约
+
+通用组件：
+
+```text
+Container, Button, buttonClass, Badge, SectionHeader,
+SearchInput, EmptyState, Pagination,
+SiteHeader, SiteFooter, MobileMenu, NavLink
+```
+
+内容组件：
+
+```text
+ToolCard, ToolLogo
+ArticleCard
+PromptCard, CopyButton
+Markdown
+StaticPage
+```
+
+设计令牌：
+
+```css
+--color-cream: #fff9e8;
+--color-yellow: #ffd43b;
+--color-yellow-deep: #f4b400;
+--color-teal: #7fd4d4;
+--color-teal-soft: #d9f4f2;
+--color-teal-deep: #2f9e9e;
+--color-ink: #263238;
+--color-muted: #6b7a80;
+--color-line: #e8e2d4;
+```
+
+风格：奶油底、黄色主色、青绿点缀、圆角 16~24px、轻阴影、移动端优先。
+
+## 8. 合规契约
+
+前台禁止出现：
+
+- 注册 / 登录 / 用户中心
+- 评论 / 留言 / 论坛 / 社区
+- 公开投稿 / UGC 展示
+- 点赞 / 收藏 / 积分 / 会员
+- 广告 / 付费收录 / 返利链接
+- 在线 AI 生成 / 聊天
+- 新闻聚合 / 全文转载
+- 翻墙 / 代理 / 破解 / 代充 / 账号共享 / API 中转
+
+Footer 预留 ICP 备案号和公安备案号，从 `site-settings` 读取。
+
+## 9. 质量门禁
+
+合并前必须通过：
+
+```bash
+npm run build
+npm run seed
+npm run start
+```
+
+路由检查：
+
+```text
+/ /tools /tools/[slug] /articles /articles/[slug]
+/prompts /prompts/[slug] /search /about /privacy /disclaimer
+/api/health /sitemap.xml /robots.txt /admin
+```
+
+额外检查：
+
+- 公网写入返回 403
+- 移动端 390px 无横向滚动
+- 后台可登录、可新增/编辑/发布内容
+- 图片有 alt
+- Docker 重启后 SQLite 和图片不丢
