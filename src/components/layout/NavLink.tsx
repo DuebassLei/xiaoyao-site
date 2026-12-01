@@ -13,7 +13,7 @@ export function NavLink({ href, children }: { href: string; children: ReactNode 
       href={href}
       aria-current={active ? 'page' : undefined}
       className={`rounded-full px-3.5 py-2 text-sm font-semibold transition ${
-        active ? 'bg-ink text-white' : 'text-body hover:bg-ink/5 hover:text-ink'
+        active ? 'bg-primary-soft text-primary-ink' : 'text-body hover:bg-surface-soft hover:text-ink'
       }`}
     >
       {children}

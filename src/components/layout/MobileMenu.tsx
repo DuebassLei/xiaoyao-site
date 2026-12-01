@@ -24,7 +24,7 @@ export function MobileMenu() {
         aria-expanded={open}
         aria-controls="mobile-nav"
         onClick={() => setOpen((value) => !value)}
-        className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-ink/10 bg-white text-ink"
+        className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-line bg-white text-ink"
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
           {open ? (
@@ -43,7 +43,7 @@ export function MobileMenu() {
       </button>
 
       {open && (
-        <div id="mobile-nav" className="absolute inset-x-0 top-full border-b border-line bg-cream px-4 py-4 shadow-lg">
+        <div id="mobile-nav" className="absolute inset-x-0 top-full border-b border-line bg-white px-4 py-4 shadow-lg">
           <nav aria-label="移动端导航" className="mx-auto flex max-w-6xl flex-col gap-1">
             {links.map(([label, href]) => {
               const active = href === '/' ? pathname === '/' : pathname.startsWith(href)
@@ -54,7 +54,7 @@ export function MobileMenu() {
                   aria-current={active ? 'page' : undefined}
                   onClick={() => setOpen(false)}
                   className={`rounded-2xl px-4 py-3 text-sm font-semibold transition ${
-                    active ? 'bg-ink text-white' : 'hover:bg-ink/5'
+                    active ? 'bg-primary-soft text-primary-ink' : 'text-body hover:bg-surface-soft hover:text-ink'
                   }`}
                 >
                   {label}

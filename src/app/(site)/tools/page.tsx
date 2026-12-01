@@ -34,7 +34,7 @@ export default async function ToolsPage({ searchParams }: PageProps) {
     <Container className="py-10 sm:py-14">
       <div className="max-w-2xl">
         <h1 className="flex items-center gap-2.5 text-3xl font-black tracking-tight sm:text-4xl">
-          {activeCategory && <CategoryIcon slug={activeCategory.slug} className="h-8 w-8 shrink-0 text-teal-deep" />}
+          {activeCategory && <CategoryIcon slug={activeCategory.slug} className="h-8 w-8 shrink-0 text-primary-ink" />}
           {activeCategory ? activeCategory.name : 'AI 工具'}
         </h1>
         <p className="mt-3 text-sm leading-7 text-body">
@@ -56,7 +56,7 @@ export default async function ToolsPage({ searchParams }: PageProps) {
           href="/tools"
           aria-current={!params.category ? 'page' : undefined}
           className={`inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold transition ${
-            !params.category ? 'bg-ink text-white' : 'border border-line bg-white text-ink hover:border-teal-deep'
+            !params.category ? 'border border-primary-line bg-primary-soft text-primary-ink' : 'border border-line bg-white text-body hover:border-primary-line hover:text-primary-ink'
           }`}
         >
           全部
@@ -68,8 +68,8 @@ export default async function ToolsPage({ searchParams }: PageProps) {
             aria-current={params.category === category.slug ? 'page' : undefined}
             className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition ${
               params.category === category.slug
-                ? 'bg-ink text-white'
-                : 'border border-line bg-white text-ink hover:border-teal-deep'
+                ? 'border border-primary-line bg-primary-soft text-primary-ink'
+                : 'border border-line bg-white text-body hover:border-primary-line hover:text-primary-ink'
             }`}
           >
             <CategoryIcon slug={category.slug} className="h-4 w-4" />

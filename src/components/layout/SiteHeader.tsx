@@ -9,7 +9,7 @@ export async function SiteHeader() {
   const settings = await getSiteSettings()
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line/80 bg-cream/90 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-line/80 bg-white/85 backdrop-blur">
       <Container className="flex h-16 items-center justify-between gap-4">
         <Link href="/" className="flex min-w-0 items-center gap-2.5">
           <img

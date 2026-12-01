@@ -21,7 +21,7 @@ export function ToolLogo({ name, logo, size = 'md' }: { name: string; logo?: unk
   return (
     <span
       aria-hidden="true"
-      className={`${sizes[size]} flex shrink-0 items-center justify-center rounded-2xl border border-teal/40 bg-teal-soft font-extrabold text-teal-deep`}
+      className={`${sizes[size]} flex shrink-0 items-center justify-center rounded-2xl border border-primary-line bg-primary-soft font-extrabold text-primary-ink`}
     >
       {name.slice(0, 1)}
     </span>

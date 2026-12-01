@@ -145,22 +145,24 @@ StaticPage
 设计令牌：
 
 ```css
---color-cream: #fff9e8;
---color-cream-deep: #fdf1cf;
---color-yellow: #ffd43b;
---color-yellow-deep: #f4b400;
---color-teal: #7fd4d4;
---color-teal-soft: #d9f4f2;
---color-teal-deep: #17605f;
---color-ink: #263238;
---color-body: #3b4a4f;
---color-muted: #4f5e63;
---color-line: #ddd4c1;
+--color-canvas: #f8fafc;
+--color-surface-soft: #f1f5f9;
+--color-primary: #2563eb;
+--color-primary-deep: #1d4ed8;
+--color-primary-soft: #eff6ff;
+--color-primary-line: #bfdbfe;
+--color-primary-ink: #1e40af;
+--color-warm-soft: #fef3c7;
+--color-warm-ink: #92400e;
+--color-ink: #1e293b;
+--color-body: #334155;
+--color-muted: #5b6b7f;
+--color-line: #dde5ef;
 ```
 
-风格：奶油底、黄色主色、青绿点缀、圆角 16~24px、轻阴影、移动端优先。
+风格：冷白画布、蓝色主色、浅蓝点缀，黄色只保留在 Logo 和少量暖色标签中；圆角 16~24px、轻阴影、移动端优先。
 
-阅读对比度：正文使用 `--color-body`，次要信息使用 `--color-muted`；在奶油、白色、浅青和黄色底上均保持 WCAG AA 正文对比度，不使用透明度制造浅色文字。
+阅读对比度：正文使用 `--color-body`，次要信息使用 `--color-muted`；在画布、白色、浅蓝和暖色底上均保持 WCAG AA 正文对比度，不使用透明度制造浅色文字。
 
 ## 8. 合规契约
 

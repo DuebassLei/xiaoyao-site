@@ -46,9 +46,9 @@ export default async function ArticleDetailPage({ params }: PageProps) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <nav className="mb-6 flex flex-wrap items-center gap-2 text-xs text-muted" aria-label="面包屑">
-        <Link href="/" className="hover:text-teal-deep">首页</Link>
+        <Link href="/" className="hover:text-primary-ink">首页</Link>
         <span>/</span>
-        <Link href="/articles" className="hover:text-teal-deep">文章笔记</Link>
+        <Link href="/articles" className="hover:text-primary-ink">文章笔记</Link>
         <span>/</span>
         <span className="max-w-[16rem] truncate text-muted">{article.title}</span>
       </nav>
@@ -77,7 +77,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
         {article.tags && article.tags.length > 0 && (
           <div className="mt-6 flex flex-wrap gap-2">
             {article.tags.map((tag) => (
-              <span key={typeof tag === 'object' ? tag.id : tag} className="rounded-full bg-cream-deep px-3 py-1 text-xs font-semibold text-body">
+              <span key={typeof tag === 'object' ? tag.id : tag} className="rounded-full bg-surface-soft px-3 py-1 text-xs font-semibold text-body">
                 #{typeof tag === 'object' ? tag.name : tag}
               </span>
             ))}
@@ -85,8 +85,8 @@ export default async function ArticleDetailPage({ params }: PageProps) {
         )}
 
         <div className="mt-10 flex items-center justify-between border-t border-line pt-6">
-          <Link href="/articles" className="text-sm font-semibold text-teal-deep hover:underline">← 返回文章列表</Link>
-          <Link href="/" className="text-sm text-muted hover:text-teal-deep">回到首页</Link>
+          <Link href="/articles" className="text-sm font-semibold text-primary-ink hover:underline">← 返回文章列表</Link>
+          <Link href="/" className="text-sm text-muted hover:text-primary-ink">回到首页</Link>
         </div>
       </article>
     </Container>

@@ -45,7 +45,7 @@ export default async function PromptsPage({ searchParams }: PageProps) {
           href="/prompts"
           aria-current={!params.tag ? 'page' : undefined}
           className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-            !params.tag ? 'bg-ink text-white' : 'border border-line bg-white text-ink hover:border-teal-deep'
+            !params.tag ? 'border border-primary-line bg-primary-soft text-primary-ink' : 'border border-line bg-white text-body hover:border-primary-line hover:text-primary-ink'
           }`}
         >
           全部
@@ -56,7 +56,7 @@ export default async function PromptsPage({ searchParams }: PageProps) {
             href={`/prompts?tag=${tag.slug}`}
             aria-current={params.tag === tag.slug ? 'page' : undefined}
             className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-              params.tag === tag.slug ? 'bg-ink text-white' : 'border border-line bg-white text-ink hover:border-teal-deep'
+              params.tag === tag.slug ? 'border border-primary-line bg-primary-soft text-primary-ink' : 'border border-line bg-white text-body hover:border-primary-line hover:text-primary-ink'
             }`}
           >
             #{tag.name}

@@ -33,9 +33,9 @@ export default async function PromptDetailPage({ params }: PageProps) {
   return (
     <Container className="py-10 sm:py-14">
       <nav className="mb-6 flex flex-wrap items-center gap-2 text-xs text-muted" aria-label="面包屑">
-        <Link href="/" className="hover:text-teal-deep">首页</Link>
+        <Link href="/" className="hover:text-primary-ink">首页</Link>
         <span>/</span>
-        <Link href="/prompts" className="hover:text-teal-deep">提示词</Link>
+        <Link href="/prompts" className="hover:text-primary-ink">提示词</Link>
         <span>/</span>
         <span className="max-w-[16rem] truncate text-muted">{prompt.title}</span>
       </nav>
@@ -55,7 +55,7 @@ export default async function PromptDetailPage({ params }: PageProps) {
           ))}
         </div>
 
-        <section className="mt-8 overflow-hidden rounded-[2rem] border-2 border-ink/10 bg-white shadow-card">
+        <section className="mt-8 overflow-hidden rounded-[2rem] border border-line bg-white shadow-card">
           <div className="flex items-center justify-between border-b border-line px-5 py-4">
             <h2 className="text-sm font-extrabold">提示词正文</h2>
             <CopyButton text={prompt.prompt} />
@@ -63,18 +63,18 @@ export default async function PromptDetailPage({ params }: PageProps) {
           <pre
             tabIndex={0}
             aria-label="提示词正文"
-            className="overflow-x-auto whitespace-pre-wrap break-words bg-[#263238] p-6 text-sm leading-7 text-[#f8f8f2]"
+            className="overflow-x-auto whitespace-pre-wrap break-words bg-ink p-6 text-sm leading-7 text-[#f8fafc]"
           >
             {prompt.prompt}
           </pre>
         </section>
 
-        <div className="mt-6 rounded-2xl bg-cream-deep px-5 py-4 text-xs leading-6 text-body">
+        <div className="mt-6 rounded-2xl bg-surface-soft px-5 py-4 text-xs leading-6 text-body">
           提示词为个人整理，效果会因模型版本和任务不同而变化。涉及他人作品、真实人物或版权内容时，请自行确认授权。
         </div>
 
         <div className="mt-10 border-t border-line pt-6">
-          <Link href="/prompts" className="text-sm font-semibold text-teal-deep hover:underline">← 返回提示词列表</Link>
+          <Link href="/prompts" className="text-sm font-semibold text-primary-ink hover:underline">← 返回提示词列表</Link>
         </div>
       </div>
     </Container>

@@ -15,7 +15,7 @@ export function SearchInput({
     <form
       action={action}
       role="search"
-      className="flex w-full items-center gap-2 rounded-full border-2 border-ink/10 bg-white p-1.5 shadow-card transition focus-within:border-teal-deep focus-within:ring-4 focus-within:ring-teal/25"
+      className="flex w-full items-center gap-2 rounded-full border-2 border-line bg-white p-1.5 shadow-card transition focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15"
     >
       {Object.entries(hidden).map(([key, value]) =>
         value ? <input key={key} type="hidden" name={key} value={value} /> : null,
@@ -36,7 +36,7 @@ export function SearchInput({
       />
       <button
         type="submit"
-        className="rounded-full bg-yellow px-5 py-2 text-sm font-bold text-ink transition hover:bg-yellow-deep active:translate-y-px"
+        className="rounded-full bg-primary px-5 py-2 text-sm font-bold text-white transition hover:bg-primary-deep active:translate-y-px"
       >
         搜索
       </button>

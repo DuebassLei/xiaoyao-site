@@ -53,13 +53,13 @@ export default async function ToolDetailPage({ params }: PageProps) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <nav className="mb-6 flex flex-wrap items-center gap-2 text-xs text-muted" aria-label="面包屑">
-        <Link href="/" className="hover:text-teal-deep">首页</Link>
+        <Link href="/" className="hover:text-primary-ink">首页</Link>
         <span>/</span>
-        <Link href="/tools" className="hover:text-teal-deep">AI 工具</Link>
+        <Link href="/tools" className="hover:text-primary-ink">AI 工具</Link>
         {category && (
           <>
             <span>/</span>
-            <Link href={`/tools?category=${category.slug}`} className="hover:text-teal-deep">{category.name}</Link>
+            <Link href={`/tools?category=${category.slug}`} className="hover:text-primary-ink">{category.name}</Link>
           </>
         )}
         <span>/</span>
@@ -68,7 +68,7 @@ export default async function ToolDetailPage({ params }: PageProps) {
 
       <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr]">
         <div>
-          <div className="rounded-[2rem] border-2 border-ink/10 bg-white p-6 shadow-card sm:p-8">
+          <div className="rounded-[2rem] border border-line bg-white p-6 shadow-card sm:p-8">
             <div className="flex flex-wrap items-start gap-4">
               <ToolLogo name={tool.name} logo={tool.logo} size="lg" />
               <div className="min-w-0 flex-1">
@@ -107,7 +107,7 @@ export default async function ToolDetailPage({ params }: PageProps) {
             {tool.tags && tool.tags.length > 0 && (
               <div className="mt-6 flex flex-wrap gap-2 border-t border-line pt-5">
                 {tool.tags.map((tag) => (
-                  <span key={typeof tag === 'object' ? tag.id : tag} className="rounded-full bg-cream-deep px-3 py-1 text-xs font-semibold text-body">
+                  <span key={typeof tag === 'object' ? tag.id : tag} className="rounded-full bg-surface-soft px-3 py-1 text-xs font-semibold text-body">
                     #{typeof tag === 'object' ? tag.name : tag}
                   </span>
                 ))}
@@ -146,14 +146,14 @@ export default async function ToolDetailPage({ params }: PageProps) {
             </dl>
           </div>
 
-          <div className="rounded-3xl bg-teal-soft p-5">
-            <h2 className="text-sm font-extrabold text-teal-deep">使用提醒</h2>
+          <div className="rounded-3xl bg-primary-soft p-5">
+            <h2 className="text-sm font-extrabold text-primary-ink">使用提醒</h2>
             <p className="mt-2 text-xs leading-6 text-body">
               先用免费额度试一周，确认它真的能替代你现有的某个动作，再考虑长期使用或付费。
             </p>
           </div>
 
-          <p className="rounded-2xl bg-cream-deep px-5 py-4 text-xs leading-6 text-body">
+          <p className="rounded-2xl bg-surface-soft px-5 py-4 text-xs leading-6 text-body">
             本站只做工具介绍和官网链接，不提供账号代充、账号共享、破解或绕过访问限制的服务。第三方服务的价格与可用性请以官网为准。
           </p>
         </aside>

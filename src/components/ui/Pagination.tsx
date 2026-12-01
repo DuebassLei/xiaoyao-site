@@ -30,7 +30,7 @@ export function Pagination({
   return (
     <nav className="mt-10 flex flex-wrap items-center justify-center gap-2" aria-label="分页">
       {page > 1 && (
-        <Link href={href(page - 1)} className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold hover:border-teal-deep">
+        <Link href={href(page - 1)} className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold hover:border-primary">
           上一页
         </Link>
       )}
@@ -43,7 +43,7 @@ export function Pagination({
               href={href(item)}
               aria-current={item === page ? 'page' : undefined}
               className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold transition ${
-                item === page ? 'bg-ink text-white' : 'border border-line bg-white hover:border-teal-deep'
+                item === page ? 'bg-primary text-white' : 'border border-line bg-white hover:border-primary'
               }`}
             >
               {item}
@@ -52,7 +52,7 @@ export function Pagination({
         )
       })}
       {page < totalPages && (
-        <Link href={href(page + 1)} className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold hover:border-teal-deep">
+        <Link href={href(page + 1)} className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold hover:border-primary">
           下一页
         </Link>
       )}

@@ -1,27 +1,29 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #fff9e8;
-  --color-cream-deep: #fdf1cf;
-  --color-yellow: #ffd43b;
-  --color-yellow-deep: #f4b400;
-  --color-teal: #7fd4d4;
-  --color-teal-soft: #d9f4f2;
-  --color-teal-deep: #17605f;
-  --color-ink: #263238;
-  --color-body: #3b4a4f;
-  --color-muted: #4f5e63;
-  --color-line: #ddd4c1;
+  --color-canvas: #f8fafc;
+  --color-surface-soft: #f1f5f9;
+  --color-primary: #2563eb;
+  --color-primary-deep: #1d4ed8;
+  --color-primary-soft: #eff6ff;
+  --color-primary-line: #bfdbfe;
+  --color-primary-ink: #1e40af;
+  --color-warm-soft: #fef3c7;
+  --color-warm-ink: #92400e;
+  --color-ink: #1e293b;
+  --color-body: #334155;
+  --color-muted: #5b6b7f;
+  --color-line: #dde5ef;
   --color-white: #ffffff;
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 
-  --shadow-card: 0 1px 2px rgba(38, 50, 56, 0.04),
-    0 14px 36px rgba(38, 50, 56, 0.06);
-  --shadow-card-hover: 0 2px 4px rgba(38, 50, 56, 0.05),
-    0 22px 48px rgba(31, 111, 112, 0.14);
-  --shadow-button: 0 6px 16px rgba(38, 50, 56, 0.14);
-  --shadow-button-hover: 0 9px 24px rgba(38, 50, 56, 0.18);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04),
+    0 12px 32px rgba(15, 23, 42, 0.06);
+  --shadow-card-hover: 0 2px 4px rgba(15, 23, 42, 0.05),
+    0 20px 44px rgba(37, 99, 235, 0.12);
+  --shadow-button: 0 6px 16px rgba(37, 99, 235, 0.18);
+  --shadow-button-hover: 0 9px 24px rgba(37, 99, 235, 0.24);
 }
 
 * {
@@ -30,15 +32,15 @@
 
 html {
   scroll-behavior: smooth;
-  scrollbar-color: var(--color-teal) transparent;
+  scrollbar-color: var(--color-primary-line) transparent;
   scrollbar-width: thin;
 }
 
 body {
   margin: 0;
-  background: var(--color-cream);
+  background: var(--color-canvas);
   color: var(--color-ink);
-  caret-color: var(--color-teal-deep);
+  caret-color: var(--color-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
@@ -60,13 +62,13 @@ body {
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-teal-deep);
+    outline: 3px solid var(--color-primary);
     outline-offset: 3px;
   }
 }
 
 ::selection {
-  background: var(--color-yellow);
+  background: var(--color-primary-soft);
   color: var(--color-ink);
 }
 
@@ -131,14 +133,14 @@ body {
 }
 
 .markdown-body a {
-  color: var(--color-teal-deep);
+  color: var(--color-primary-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .markdown-body blockquote {
   border: 1px solid var(--color-line);
-  background: var(--color-cream-deep);
+  background: var(--color-surface-soft);
   margin: 1.2em 0;
   padding: 0.9em 1.1em;
   border-radius: 16px;
@@ -150,15 +152,15 @@ body {
 }
 
 .markdown-body code {
-  background: rgba(38, 50, 56, 0.06);
+  background: rgba(30, 41, 59, 0.06);
   padding: 0.15em 0.35em;
   border-radius: 5px;
   font-size: 0.92em;
 }
 
 .markdown-body pre {
-  background: #263238;
-  color: #f8f8f2;
+  background: #1e293b;
+  color: #f8fafc;
   padding: 1em 1.2em;
   border-radius: 14px;
   overflow-x: auto;
@@ -198,7 +200,7 @@ body {
 }
 
 .markdown-body th {
-  background: var(--color-cream-deep);
+  background: var(--color-surface-soft);
   font-weight: 700;
 }
 

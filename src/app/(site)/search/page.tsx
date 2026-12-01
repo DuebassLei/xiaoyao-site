@@ -54,7 +54,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
             <p>
               关键词「<span className="font-bold text-ink">{keyword}</span>」，共找到 {total} 条结果。
             </p>
-            <Link href="/search" className="font-semibold text-teal-deep hover:underline">
+            <Link href="/search" className="font-semibold text-primary-ink hover:underline">
               清除搜索
             </Link>
           </div>
@@ -69,7 +69,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
             <section className="mt-8">
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-xl font-extrabold">AI 工具</h2>
-                <Link href={`/tools?q=${encodeURIComponent(keyword)}`} className="text-sm font-semibold text-teal-deep">查看全部 →</Link>
+                <Link href={`/tools?q=${encodeURIComponent(keyword)}`} className="text-sm font-semibold text-primary-ink">查看全部 →</Link>
               </div>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {tools.docs.map((tool) => <ToolCard key={tool.id} tool={tool} />)}
@@ -81,7 +81,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
             <section className="mt-10">
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-xl font-extrabold">文章笔记</h2>
-                <Link href={`/articles?q=${encodeURIComponent(keyword)}`} className="text-sm font-semibold text-teal-deep">查看全部 →</Link>
+                <Link href={`/articles?q=${encodeURIComponent(keyword)}`} className="text-sm font-semibold text-primary-ink">查看全部 →</Link>
               </div>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {articles.docs.map((article) => <ArticleCard key={article.id} article={article} />)}
@@ -93,7 +93,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
             <section className="mt-10">
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-xl font-extrabold">提示词</h2>
-                <Link href={`/prompts?q=${encodeURIComponent(keyword)}`} className="text-sm font-semibold text-teal-deep">查看全部 →</Link>
+                <Link href={`/prompts?q=${encodeURIComponent(keyword)}`} className="text-sm font-semibold text-primary-ink">查看全部 →</Link>
               </div>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {prompts.docs.map((prompt) => <PromptCard key={prompt.id} prompt={prompt} />)}

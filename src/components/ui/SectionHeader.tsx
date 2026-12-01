@@ -18,7 +18,7 @@ export function SectionHeader({
         {subtitle && <p className="mt-1 text-sm text-body">{subtitle}</p>}
       </div>
       {href && (
-        <Link href={href} className="shrink-0 text-sm font-semibold text-teal-deep hover:underline">
+        <Link href={href} className="shrink-0 text-sm font-semibold text-primary-ink hover:underline">
           {linkText} →
         </Link>
       )}
