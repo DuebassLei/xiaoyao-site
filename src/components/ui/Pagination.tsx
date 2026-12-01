@@ -41,7 +41,8 @@ export function Pagination({
             {previous && item - previous > 1 && <span className="text-muted">…</span>}
             <Link
               href={href(item)}
-              className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold ${
+              aria-current={item === page ? 'page' : undefined}
+              className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold transition ${
                 item === page ? 'bg-ink text-white' : 'border border-line bg-white hover:border-teal-deep'
               }`}
             >

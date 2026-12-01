@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 
 const links = [
@@ -13,13 +14,15 @@ const links = [
 
 export function MobileMenu() {
   const [open, setOpen] = useState(false)
+  const pathname = usePathname()
 
   return (
     <div className="md:hidden">
       <button
         type="button"
-        aria-label="打开导航菜单"
+        aria-label={open ? '关闭导航菜单' : '打开导航菜单'}
         aria-expanded={open}
+        aria-controls="mobile-nav"
         onClick={() => setOpen((value) => !value)}
         className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-ink/10 bg-white text-ink"
       >
@@ -40,19 +43,25 @@ export function MobileMenu() {
       </button>
 
       {open && (
-        <div className="absolute inset-x-0 top-full border-b border-line bg-cream px-4 py-4 shadow-lg">
-          <div className="mx-auto flex max-w-6xl flex-col gap-1">
-            {links.map(([label, href]) => (
-              <Link
-                key={href}
-                href={href}
-                onClick={() => setOpen(false)}
-                className="rounded-2xl px-4 py-3 text-sm font-semibold hover:bg-ink/5"
-              >
-                {label}
-              </Link>
-            ))}
-          </div>
+        <div id="mobile-nav" className="absolute inset-x-0 top-full border-b border-line bg-cream px-4 py-4 shadow-lg">
+          <nav aria-label="移动端导航" className="mx-auto flex max-w-6xl flex-col gap-1">
+            {links.map(([label, href]) => {
+              const active = href === '/' ? pathname === '/' : pathname.startsWith(href)
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => setOpen(false)}
+                  className={`rounded-2xl px-4 py-3 text-sm font-semibold transition ${
+                    active ? 'bg-ink text-white' : 'hover:bg-ink/5'
+                  }`}
+                >
+                  {label}
+                </Link>
+              )
+            })}
+          </nav>
         </div>
       )}
     </div>

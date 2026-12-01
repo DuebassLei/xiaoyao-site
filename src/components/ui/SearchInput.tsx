@@ -12,7 +12,11 @@ export function SearchInput({
   hidden?: Record<string, string | undefined>
 }) {
   return (
-    <form action={action} className="flex w-full items-center gap-2 rounded-full border-2 border-ink/10 bg-white p-1.5 shadow-[0_6px_0_0_rgba(38,50,56,0.08)]">
+    <form
+      action={action}
+      role="search"
+      className="flex w-full items-center gap-2 rounded-full border-2 border-ink/10 bg-white p-1.5 shadow-card transition focus-within:border-teal-deep focus-within:ring-4 focus-within:ring-teal/25"
+    >
       {Object.entries(hidden).map(([key, value]) =>
         value ? <input key={key} type="hidden" name={key} value={value} /> : null,
       )}
@@ -26,10 +30,14 @@ export function SearchInput({
         name={name}
         defaultValue={defaultValue}
         placeholder={placeholder}
-        className="min-w-0 flex-1 bg-transparent px-1 py-2 text-sm outline-none placeholder:text-muted/70"
+        enterKeyHint="search"
+        className="min-w-0 flex-1 bg-transparent px-1 py-2 text-sm outline-none placeholder:text-muted"
         aria-label={placeholder}
       />
-      <button type="submit" className="rounded-full bg-yellow px-5 py-2 text-sm font-bold text-ink transition hover:bg-yellow-deep">
+      <button
+        type="submit"
+        className="rounded-full bg-yellow px-5 py-2 text-sm font-bold text-ink transition hover:bg-yellow-deep active:translate-y-px"
+      >
         搜索
       </button>
     </form>

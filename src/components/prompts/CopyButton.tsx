@@ -3,15 +3,16 @@
 import { useState } from 'react'
 
 export function CopyButton({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false)
+  const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(text)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 1800)
+      setStatus('copied')
+      window.setTimeout(() => setStatus('idle'), 1800)
     } catch {
-      setCopied(false)
+      setStatus('failed')
+      window.setTimeout(() => setStatus('idle'), 2400)
     }
   }
 
@@ -19,9 +20,10 @@ export function CopyButton({ text }: { text: string }) {
     <button
       type="button"
       onClick={copy}
+      aria-live="polite"
       className="rounded-full bg-yellow px-4 py-2 text-xs font-bold text-ink transition hover:bg-yellow-deep"
     >
-      {copied ? '已复制 ✓' : '复制提示词'}
+      {status === 'copied' ? '已复制 ✓' : status === 'failed' ? '复制失败，请手动选择' : '复制提示词'}
     </button>
   )
 }

@@ -10,7 +10,7 @@ export function ToolCard({ tool }: { tool: Tool }) {
   return (
     <Link
       href={`/tools/${tool.slug}`}
-      className="group flex h-full flex-col rounded-3xl border-2 border-transparent bg-white p-5 shadow-[0_8px_0_0_rgba(38,50,56,0.04)] transition hover:-translate-y-1 hover:border-teal hover:shadow-[0_10px_0_0_rgba(47,158,158,0.12)]"
+      className="group flex h-full flex-col rounded-3xl border-2 border-transparent bg-white p-5 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-teal hover:shadow-card-hover"
     >
       <div className="flex items-start gap-3">
         <ToolLogo name={tool.name} logo={tool.logo} />
@@ -26,8 +26,11 @@ export function ToolCard({ tool }: { tool: Tool }) {
         {relationName(tool.category) && <Badge tone="outline">{relationName(tool.category)}</Badge>}
       </div>
 
-      <div className="mt-auto pt-4 text-xs font-semibold text-teal-deep opacity-0 transition group-hover:opacity-100">
-        查看详情 →
+      <div className="mt-auto pt-4 text-xs font-semibold text-muted transition group-hover:text-teal-deep">
+        查看详情
+        <span aria-hidden="true" className="ml-1 inline-block transition-transform group-hover:translate-x-0.5">
+          →
+        </span>
       </div>
     </Link>
   )

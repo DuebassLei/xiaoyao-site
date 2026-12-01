@@ -12,7 +12,13 @@ export async function SiteFooter() {
       <Container className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div className="sm:col-span-2">
           <div className="flex items-center gap-2.5">
-            <img src="/logo.png" alt="小钥的小站 Logo" className="h-10 w-10 rounded-2xl object-cover" />
+            <img
+              src="/logo.png"
+              alt="小钥的小站 Logo"
+              width={40}
+              height={40}
+              className="h-10 w-10 rounded-2xl object-cover"
+            />
             <span className="text-base font-extrabold">{settings.siteName}</span>
           </div>
           <p className="mt-4 max-w-md text-sm leading-7 text-muted">{settings.description || settings.tagline}</p>

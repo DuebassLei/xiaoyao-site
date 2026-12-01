@@ -30,8 +30,7 @@ export default async function PromptsPage({ searchParams }: PageProps) {
   return (
     <Container className="py-10 sm:py-14">
       <div className="max-w-2xl">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-teal-deep">Prompts</p>
-        <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">提示词</h1>
+        <h1 className="text-3xl font-black tracking-tight sm:text-4xl">提示词</h1>
         <p className="mt-3 text-sm leading-7 text-muted">
           这些是我自己常用的提示词模板。复制后按你的任务改一改，比追求“万能提示词”更有效。
         </p>
@@ -41,11 +40,12 @@ export default async function PromptsPage({ searchParams }: PageProps) {
         <SearchInput action="/prompts" defaultValue={params.q} placeholder="搜索提示词标题、简介或正文" hidden={{ tag: params.tag }} />
       </div>
 
-      <div className="no-scrollbar mt-6 flex gap-2 overflow-x-auto pb-1">
+      <div className="mt-6 flex flex-wrap gap-2">
         <Link
           href="/prompts"
-          className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
-            !params.tag ? 'bg-ink text-white' : 'border border-line bg-white hover:border-teal-deep'
+          aria-current={!params.tag ? 'page' : undefined}
+          className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+            !params.tag ? 'bg-ink text-white' : 'border border-line bg-white text-ink hover:border-teal-deep'
           }`}
         >
           全部
@@ -54,8 +54,9 @@ export default async function PromptsPage({ searchParams }: PageProps) {
           <Link
             key={tag.id}
             href={`/prompts?tag=${tag.slug}`}
-            className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
-              params.tag === tag.slug ? 'bg-ink text-white' : 'border border-line bg-white hover:border-teal-deep'
+            aria-current={params.tag === tag.slug ? 'page' : undefined}
+            className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+              params.tag === tag.slug ? 'bg-ink text-white' : 'border border-line bg-white text-ink hover:border-teal-deep'
             }`}
           >
             #{tag.name}

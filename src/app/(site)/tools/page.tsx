@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { ToolCard } from '@/components/tools/ToolCard'
+import { CategoryIcon } from '@/components/ui/CategoryIcon'
 import { Container } from '@/components/ui/Container'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Pagination } from '@/components/ui/Pagination'
@@ -32,9 +33,9 @@ export default async function ToolsPage({ searchParams }: PageProps) {
   return (
     <Container className="py-10 sm:py-14">
       <div className="max-w-2xl">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-teal-deep">Toolbox</p>
-        <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">
-          {activeCategory ? `${activeCategory.emoji} ${activeCategory.name}` : 'AI 工具'}
+        <h1 className="flex items-center gap-2.5 text-3xl font-black tracking-tight sm:text-4xl">
+          {activeCategory && <CategoryIcon slug={activeCategory.slug} className="h-8 w-8 shrink-0 text-teal-deep" />}
+          {activeCategory ? activeCategory.name : 'AI 工具'}
         </h1>
         <p className="mt-3 text-sm leading-7 text-muted">
           {activeCategory?.description || '按分类和关键词筛选，找到真正能省时间的工具。本站只做介绍和官网链接，不提供账号、代充或破解服务。'}
@@ -50,10 +51,11 @@ export default async function ToolsPage({ searchParams }: PageProps) {
         />
       </div>
 
-      <div className="no-scrollbar mt-6 flex gap-2 overflow-x-auto pb-1">
+      <div className="mt-6 flex flex-wrap gap-2">
         <Link
           href="/tools"
-          className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
+          aria-current={!params.category ? 'page' : undefined}
+          className={`inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold transition ${
             !params.category ? 'bg-ink text-white' : 'border border-line bg-white text-ink hover:border-teal-deep'
           }`}
         >
@@ -63,13 +65,15 @@ export default async function ToolsPage({ searchParams }: PageProps) {
           <Link
             key={category.id}
             href={`/tools?category=${category.slug}`}
-            className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
+            aria-current={params.category === category.slug ? 'page' : undefined}
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition ${
               params.category === category.slug
                 ? 'bg-ink text-white'
                 : 'border border-line bg-white text-ink hover:border-teal-deep'
             }`}
           >
-            {category.emoji} {category.name}
+            <CategoryIcon slug={category.slug} className="h-4 w-4" />
+            {category.name}
           </Link>
         ))}
       </div>

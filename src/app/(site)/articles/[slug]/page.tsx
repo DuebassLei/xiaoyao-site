@@ -45,28 +45,32 @@ export default async function ArticleDetailPage({ params }: PageProps) {
     <Container className="py-10 sm:py-14">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <nav className="mb-6 flex items-center gap-2 text-xs text-muted" aria-label="面包屑">
+      <nav className="mb-6 flex flex-wrap items-center gap-2 text-xs text-muted" aria-label="面包屑">
         <Link href="/" className="hover:text-teal-deep">首页</Link>
         <span>/</span>
         <Link href="/articles" className="hover:text-teal-deep">文章笔记</Link>
         <span>/</span>
-        <span className="truncate">{article.title}</span>
+        <span className="max-w-[16rem] truncate text-ink/70">{article.title}</span>
       </nav>
 
       <article className="mx-auto max-w-3xl">
-        <div className="flex flex-wrap items-center gap-2">
+        <h1 className="text-3xl font-black leading-tight tracking-tight sm:text-4xl">{article.title}</h1>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
           <Badge tone="yellow">{articleTypeLabels[article.type || 'note'] ?? '笔记'}</Badge>
           <span className="text-xs text-muted">{formatDate(article.publishedAt || article.createdAt)}</span>
         </div>
-
-        <h1 className="mt-4 text-3xl font-black leading-tight tracking-tight sm:text-4xl">{article.title}</h1>
         {article.excerpt && <p className="mt-4 text-base leading-7 text-muted">{article.excerpt}</p>}
 
         {cover && (
-          <img src={cover} alt={article.title} className="mt-8 w-full rounded-3xl border border-line object-cover" />
+          <img
+            src={cover}
+            alt={article.title}
+            loading="eager"
+            className="mt-8 w-full rounded-3xl border border-line object-cover"
+          />
         )}
 
-        <div className="mt-8 rounded-[2rem] border border-line bg-white p-6 sm:p-9">
+        <div className="mt-8 rounded-[2rem] border border-line bg-white p-6 shadow-card sm:p-9">
           <Markdown content={article.content} />
         </div>
 

@@ -12,7 +12,13 @@ export async function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-line/80 bg-cream/90 backdrop-blur">
       <Container className="flex h-16 items-center justify-between gap-4">
         <Link href="/" className="flex min-w-0 items-center gap-2.5">
-          <img src="/logo.png" alt="小钥的小站 Logo" className="h-10 w-10 shrink-0 rounded-2xl object-cover" />
+          <img
+            src="/logo.png"
+            alt="小钥的小站 Logo"
+            width={40}
+            height={40}
+            className="h-10 w-10 shrink-0 rounded-2xl object-cover"
+          />
           <span className="min-w-0">
             <span className="block truncate text-base font-extrabold tracking-tight">{settings.siteName}</span>
             <span className="hidden truncate text-[11px] text-muted sm:block">{settings.tagline}</span>

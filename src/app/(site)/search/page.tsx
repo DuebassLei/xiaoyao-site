@@ -35,8 +35,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
   return (
     <Container className="py-10 sm:py-14">
       <div className="mx-auto max-w-2xl text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-teal-deep">Search</p>
-        <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">搜索小站</h1>
+        <h1 className="text-3xl font-black tracking-tight sm:text-4xl">搜索小站</h1>
         <p className="mt-3 text-sm text-muted">工具、提示词、文章，一次搜完。</p>
         <div className="mt-6">
           <SearchInput action="/search" defaultValue={keyword} placeholder="输入关键词，比如 写作、Claude、提示词" />
@@ -51,9 +50,14 @@ export default async function SearchPage({ searchParams }: PageProps) {
 
       {keyword && (
         <div className="mt-10">
-          <p className="text-sm text-muted">
-            关键词「<span className="font-bold text-ink">{keyword}</span>」，共找到 {total} 条结果。
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
+            <p>
+              关键词「<span className="font-bold text-ink">{keyword}</span>」，共找到 {total} 条结果。
+            </p>
+            <Link href="/search" className="font-semibold text-teal-deep hover:underline">
+              清除搜索
+            </Link>
+          </div>
 
           {total === 0 && (
             <div className="mt-6">
@@ -80,7 +84,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
                 <Link href={`/articles?q=${encodeURIComponent(keyword)}`} className="text-sm font-semibold text-teal-deep">查看全部 →</Link>
               </div>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {articles.docs.map((article, index) => <ArticleCard key={article.id} article={article} index={index} />)}
+                {articles.docs.map((article) => <ArticleCard key={article.id} article={article} />)}
               </div>
             </section>
           )}

@@ -4,6 +4,7 @@ import { ArticleCard } from '@/components/articles/ArticleCard'
 import { PromptCard } from '@/components/prompts/PromptCard'
 import { ToolCard } from '@/components/tools/ToolCard'
 import { buttonClass } from '@/components/ui/Button'
+import { CategoryIcon } from '@/components/ui/CategoryIcon'
 import { Container } from '@/components/ui/Container'
 import { SearchInput } from '@/components/ui/SearchInput'
 import { SectionHeader } from '@/components/ui/SectionHeader'
@@ -27,15 +28,12 @@ export default async function HomePage() {
         <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-white/60 blur-2xl" />
         <Container className="relative grid items-center gap-10 py-14 lg:grid-cols-[1.15fr_0.85fr] lg:py-20">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-teal-deep/20 bg-white/70 px-3 py-1.5 text-xs font-bold text-teal-deep">
-              🐋 个人学习与分享 · 非商业站点
-            </span>
-            <h1 className="mt-5 max-w-2xl text-4xl font-black leading-[1.15] tracking-tight sm:text-5xl">
+            <h1 className="max-w-2xl text-4xl font-black leading-[1.15] tracking-tight sm:text-5xl">
               把好用的 AI 工具，
               <br />
               收进一个安静的小站。
             </h1>
-            <p className="mt-5 max-w-xl text-sm leading-7 text-ink/70 sm:text-base">
+            <p className="mt-5 max-w-xl text-sm leading-7 text-muted sm:text-base">
               {settings.description || '记录 AI 工具、提示词和日常学习笔记。不追热点，只留下真正用得上的东西。'}
             </p>
 
@@ -48,12 +46,17 @@ export default async function HomePage() {
                 <Link
                   key={category.id}
                   href={`/tools?category=${category.slug}`}
-                  className="rounded-full border border-ink/10 bg-white/70 px-3.5 py-2 text-xs font-semibold text-ink transition hover:border-teal-deep hover:text-teal-deep"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-white/70 px-3.5 py-2 text-xs font-semibold text-ink transition hover:border-teal-deep hover:text-teal-deep"
                 >
-                  {category.emoji} {category.name}
+                  <CategoryIcon slug={category.slug} className="h-4 w-4 text-teal-deep" />
+                  {category.name}
                 </Link>
               ))}
             </div>
+
+            <p className="mt-5 text-xs font-medium text-muted">
+              个人学习与分享 · 非商业站点 · 无注册 / 无评论 / 无广告
+            </p>
           </div>
 
           <div className="relative mx-auto hidden max-w-sm lg:block">
@@ -61,10 +64,15 @@ export default async function HomePage() {
             <img
               src="/logo.png"
               alt="小钥的小站 Logo"
+              width={512}
+              height={512}
               className="relative w-full rounded-[3rem] border-4 border-white object-cover shadow-[0_20px_60px_rgba(47,158,158,0.25)]"
             />
-            <div className="absolute -bottom-5 -left-8 rounded-2xl border-2 border-ink/10 bg-white px-4 py-3 text-xs font-bold shadow-lg">
-              ✨ AI 工具 · 提示词 · 笔记
+            <div className="absolute -bottom-5 -left-8 flex items-center gap-1.5 rounded-2xl border-2 border-ink/10 bg-white px-4 py-3 text-xs font-bold shadow-lg">
+              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-yellow-deep" fill="currentColor" aria-hidden="true">
+                <path d="M12 2.5 14 9l6.5 2-6.5 2-2 6.5-2-6.5L3.5 11 10 9Z" />
+              </svg>
+              AI 工具 · 提示词 · 笔记
             </div>
           </div>
         </Container>
@@ -77,11 +85,13 @@ export default async function HomePage() {
             <Link
               key={category.id}
               href={`/tools?category=${category.slug}`}
-              className="group rounded-2xl border-2 border-transparent bg-white p-4 transition hover:-translate-y-0.5 hover:border-teal"
+              className="group rounded-2xl border-2 border-transparent bg-white p-4 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-teal hover:shadow-card-hover"
             >
-              <div className="text-2xl">{category.emoji}</div>
-              <div className="mt-2 text-sm font-extrabold group-hover:text-teal-deep">{category.name}</div>
-              <div className="mt-1 line-clamp-1 text-[11px] text-muted">{category.description}</div>
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-soft text-teal-deep transition group-hover:bg-yellow group-hover:text-ink">
+                <CategoryIcon slug={category.slug} className="h-5 w-5" />
+              </span>
+              <div className="mt-3 text-sm font-extrabold group-hover:text-teal-deep">{category.name}</div>
+              <div className="mt-1 line-clamp-2 min-h-8 text-[11px] leading-4 text-muted">{category.description}</div>
             </Link>
           ))}
         </div>
@@ -100,8 +110,8 @@ export default async function HomePage() {
         <Container>
           <SectionHeader title="最近写的笔记" subtitle="学习过程里的记录和踩坑" href="/articles" />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {latestArticles.docs.map((article, index) => (
-              <ArticleCard key={article.id} article={article} index={index} />
+            {latestArticles.docs.map((article) => (
+              <ArticleCard key={article.id} article={article} />
             ))}
           </div>
         </Container>

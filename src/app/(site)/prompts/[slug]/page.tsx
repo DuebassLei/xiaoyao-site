@@ -32,12 +32,12 @@ export default async function PromptDetailPage({ params }: PageProps) {
 
   return (
     <Container className="py-10 sm:py-14">
-      <nav className="mb-6 flex items-center gap-2 text-xs text-muted" aria-label="面包屑">
+      <nav className="mb-6 flex flex-wrap items-center gap-2 text-xs text-muted" aria-label="面包屑">
         <Link href="/" className="hover:text-teal-deep">首页</Link>
         <span>/</span>
         <Link href="/prompts" className="hover:text-teal-deep">提示词</Link>
         <span>/</span>
-        <span className="truncate">{prompt.title}</span>
+        <span className="max-w-[16rem] truncate text-ink/70">{prompt.title}</span>
       </nav>
 
       <div className="mx-auto max-w-3xl">
@@ -55,12 +55,16 @@ export default async function PromptDetailPage({ params }: PageProps) {
           ))}
         </div>
 
-        <section className="mt-8 overflow-hidden rounded-[2rem] border-2 border-ink/10 bg-white">
+        <section className="mt-8 overflow-hidden rounded-[2rem] border-2 border-ink/10 bg-white shadow-card">
           <div className="flex items-center justify-between border-b border-line px-5 py-4">
             <h2 className="text-sm font-extrabold">提示词正文</h2>
             <CopyButton text={prompt.prompt} />
           </div>
-          <pre className="overflow-x-auto whitespace-pre-wrap bg-[#263238] p-6 text-sm leading-7 text-[#f8f8f2]">
+          <pre
+            tabIndex={0}
+            aria-label="提示词正文"
+            className="overflow-x-auto whitespace-pre-wrap break-words bg-[#263238] p-6 text-sm leading-7 text-[#f8f8f2]"
+          >
             {prompt.prompt}
           </pre>
         </section>
