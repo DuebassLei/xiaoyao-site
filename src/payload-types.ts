@@ -656,6 +656,10 @@ export interface SiteSetting {
   description?: string | null;
   logo?: (number | null) | Media;
   contactEmail?: string | null;
+  /**
+   * 填写完整地址，例如 https://github.com/yourname；留空则前台不显示图标。
+   */
+  githubUrl?: string | null;
   icp?: string | null;
   policeRecord?: string | null;
   footerText?: string | null;
@@ -672,6 +676,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   description?: T;
   logo?: T;
   contactEmail?: T;
+  githubUrl?: T;
   icp?: T;
   policeRecord?: T;
   footerText?: T;

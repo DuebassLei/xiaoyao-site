@@ -644,6 +644,7 @@ Text:
       description: '一个个人学习和分享的小站，记录 AI 工具、提示词和日常学习笔记。',
       logo: logoId,
       contactEmail: 'hello@xiaoyao.site',
+      githubUrl: 'https://github.com/DuebassLei',
       icp: '',
       policeRecord: '',
       footerText: '个人学习与分享，非商业站点',
