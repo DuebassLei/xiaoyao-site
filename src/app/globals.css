@@ -7,10 +7,11 @@
   --color-yellow-deep: #f4b400;
   --color-teal: #7fd4d4;
   --color-teal-soft: #d9f4f2;
-  --color-teal-deep: #1f6f70;
+  --color-teal-deep: #17605f;
   --color-ink: #263238;
-  --color-muted: #5a686d;
-  --color-line: #e8e2d4;
+  --color-body: #3b4a4f;
+  --color-muted: #4f5e63;
+  --color-line: #ddd4c1;
   --color-white: #ffffff;
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -70,7 +71,7 @@ body {
 }
 
 .markdown-body {
-  color: var(--color-ink);
+  color: var(--color-body);
   line-height: 1.85;
   font-size: 16px;
 }
@@ -141,7 +142,7 @@ body {
   margin: 1.2em 0;
   padding: 0.9em 1.1em;
   border-radius: 16px;
-  color: var(--color-muted);
+  color: var(--color-body);
 }
 
 .markdown-body blockquote p {

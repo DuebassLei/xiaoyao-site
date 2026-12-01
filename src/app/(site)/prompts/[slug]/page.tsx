@@ -37,12 +37,12 @@ export default async function PromptDetailPage({ params }: PageProps) {
         <span>/</span>
         <Link href="/prompts" className="hover:text-teal-deep">提示词</Link>
         <span>/</span>
-        <span className="max-w-[16rem] truncate text-ink/70">{prompt.title}</span>
+        <span className="max-w-[16rem] truncate text-muted">{prompt.title}</span>
       </nav>
 
       <div className="mx-auto max-w-3xl">
         <h1 className="text-3xl font-black tracking-tight sm:text-4xl">{prompt.title}</h1>
-        {prompt.description && <p className="mt-3 text-sm leading-7 text-muted">{prompt.description}</p>}
+        {prompt.description && <p className="mt-3 text-sm leading-7 text-body">{prompt.description}</p>}
 
         <div className="mt-5 flex flex-wrap gap-2">
           {(prompt.model || []).map((model) => (
@@ -69,7 +69,7 @@ export default async function PromptDetailPage({ params }: PageProps) {
           </pre>
         </section>
 
-        <div className="mt-6 rounded-2xl bg-cream-deep px-5 py-4 text-xs leading-6 text-muted">
+        <div className="mt-6 rounded-2xl bg-cream-deep px-5 py-4 text-xs leading-6 text-body">
           提示词为个人整理，效果会因模型版本和任务不同而变化。涉及他人作品、真实人物或版权内容时，请自行确认授权。
         </div>
 

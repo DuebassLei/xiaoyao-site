@@ -37,7 +37,7 @@ export default async function ToolsPage({ searchParams }: PageProps) {
           {activeCategory && <CategoryIcon slug={activeCategory.slug} className="h-8 w-8 shrink-0 text-teal-deep" />}
           {activeCategory ? activeCategory.name : 'AI 工具'}
         </h1>
-        <p className="mt-3 text-sm leading-7 text-muted">
+        <p className="mt-3 text-sm leading-7 text-body">
           {activeCategory?.description || '按分类和关键词筛选，找到真正能省时间的工具。本站只做介绍和官网链接，不提供账号、代充或破解服务。'}
         </p>
       </div>

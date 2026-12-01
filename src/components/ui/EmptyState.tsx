@@ -5,7 +5,7 @@ export function EmptyState({ title = '这里还没有内容', description = '换
         <img src="/logo.png" alt="" width={512} height={512} className="h-full w-full rounded-xl object-cover" />
       </div>
       <h3 className="text-lg font-bold">{title}</h3>
-      <p className="mt-2 text-sm text-muted">{description}</p>
+      <p className="mt-2 text-sm text-body">{description}</p>
     </div>
   )
 }

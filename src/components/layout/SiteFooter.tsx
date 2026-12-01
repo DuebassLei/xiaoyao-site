@@ -21,13 +21,13 @@ export async function SiteFooter() {
             />
             <span className="text-base font-extrabold">{settings.siteName}</span>
           </div>
-          <p className="mt-4 max-w-md text-sm leading-7 text-muted">{settings.description || settings.tagline}</p>
-          <p className="mt-3 text-xs text-muted">{settings.footerText || '个人学习与分享，非商业站点'}</p>
+          <p className="mt-4 max-w-md text-sm leading-7 text-body">{settings.description || settings.tagline}</p>
+          <p className="mt-3 text-xs text-body">{settings.footerText || '个人学习与分享，非商业站点'}</p>
         </div>
 
         <div>
           <h3 className="text-sm font-bold">逛逛</h3>
-          <div className="mt-4 flex flex-col gap-2 text-sm text-muted">
+          <div className="mt-4 flex flex-col gap-2 text-sm text-body">
             <Link href="/tools" className="hover:text-teal-deep">AI 工具</Link>
             <Link href="/prompts" className="hover:text-teal-deep">提示词</Link>
             <Link href="/articles" className="hover:text-teal-deep">文章笔记</Link>
@@ -37,7 +37,7 @@ export async function SiteFooter() {
 
         <div>
           <h3 className="text-sm font-bold">关于</h3>
-          <div className="mt-4 flex flex-col gap-2 text-sm text-muted">
+          <div className="mt-4 flex flex-col gap-2 text-sm text-body">
             <Link href="/about" className="hover:text-teal-deep">关于本站</Link>
             <Link href="/privacy" className="hover:text-teal-deep">隐私政策</Link>
             <Link href="/disclaimer" className="hover:text-teal-deep">免责声明</Link>

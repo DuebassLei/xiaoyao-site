@@ -20,7 +20,7 @@ export function ArticleCard({ article }: { article: Article }) {
   return (
     <Link
       href={`/articles/${article.slug}`}
-      className="group flex h-full flex-col overflow-hidden rounded-3xl border border-line/60 bg-white shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-card-hover"
+      className="group flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-card-hover"
     >
       <div className={`relative h-32 overflow-hidden sm:h-40 ${theme.surface}`}>
         {cover ? (
@@ -38,7 +38,7 @@ export function ArticleCard({ article }: { article: Article }) {
             >
               {theme.glyph}
             </span>
-            <span className="absolute bottom-4 left-4 text-[11px] font-semibold tracking-[0.16em] text-ink/70">
+            <span className="absolute bottom-4 left-4 text-xs font-semibold tracking-[0.12em] text-body">
               小钥的学习记录
             </span>
           </>
@@ -49,7 +49,7 @@ export function ArticleCard({ article }: { article: Article }) {
       </div>
       <div className="flex flex-1 flex-col p-5">
         <h3 className="line-clamp-2 text-base font-extrabold leading-6 group-hover:text-teal-deep">{article.title}</h3>
-        {article.excerpt && <p className="mt-2 line-clamp-2 text-xs leading-5 text-muted">{article.excerpt}</p>}
+        {article.excerpt && <p className="mt-2 line-clamp-2 text-xs leading-5 text-body">{article.excerpt}</p>}
         <div className="mt-auto flex items-center justify-between pt-4 text-xs text-muted">
           <span>{formatDate(article.publishedAt || article.createdAt)}</span>
           <span className="font-semibold text-teal-deep transition group-hover:translate-x-0.5">阅读 →</span>

@@ -146,17 +146,21 @@ StaticPage
 
 ```css
 --color-cream: #fff9e8;
+--color-cream-deep: #fdf1cf;
 --color-yellow: #ffd43b;
 --color-yellow-deep: #f4b400;
 --color-teal: #7fd4d4;
 --color-teal-soft: #d9f4f2;
---color-teal-deep: #2f9e9e;
+--color-teal-deep: #17605f;
 --color-ink: #263238;
---color-muted: #6b7a80;
---color-line: #e8e2d4;
+--color-body: #3b4a4f;
+--color-muted: #4f5e63;
+--color-line: #ddd4c1;
 ```
 
 风格：奶油底、黄色主色、青绿点缀、圆角 16~24px、轻阴影、移动端优先。
+
+阅读对比度：正文使用 `--color-body`，次要信息使用 `--color-muted`；在奶油、白色、浅青和黄色底上均保持 WCAG AA 正文对比度，不使用透明度制造浅色文字。
 
 ## 8. 合规契约
 

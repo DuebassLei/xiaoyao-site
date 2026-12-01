@@ -16,7 +16,7 @@ export function ToolCard({ tool }: { tool: Tool }) {
         <ToolLogo name={tool.name} logo={tool.logo} />
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-base font-extrabold group-hover:text-teal-deep">{tool.name}</h3>
-          <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted">{tool.tagline}</p>
+          <p className="mt-1 line-clamp-2 text-xs leading-5 text-body">{tool.tagline}</p>
         </div>
       </div>
 
@@ -26,7 +26,7 @@ export function ToolCard({ tool }: { tool: Tool }) {
         {relationName(tool.category) && <Badge tone="outline">{relationName(tool.category)}</Badge>}
       </div>
 
-      <div className="mt-auto pt-4 text-xs font-semibold text-muted transition group-hover:text-teal-deep">
+      <div className="mt-auto pt-4 text-xs font-semibold text-body transition group-hover:text-teal-deep">
         查看详情
         <span aria-hidden="true" className="ml-1 inline-block transition-transform group-hover:translate-x-0.5">
           →

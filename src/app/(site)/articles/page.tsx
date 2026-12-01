@@ -27,7 +27,7 @@ export default async function ArticlesPage({ searchParams }: PageProps) {
     <Container className="py-10 sm:py-14">
       <div className="max-w-2xl">
         <h1 className="text-3xl font-black tracking-tight sm:text-4xl">文章笔记</h1>
-        <p className="mt-3 text-sm leading-7 text-muted">
+        <p className="mt-3 text-sm leading-7 text-body">
           记录工具使用心得、提示词写法和学习过程。都是个人经验，不一定适合所有人，但希望对你有一点帮助。
         </p>
       </div>

@@ -11,7 +11,7 @@ export function PromptCard({ prompt }: { prompt: Prompt }) {
       className="group flex h-full flex-col rounded-3xl border-2 border-transparent bg-white p-5 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-yellow-deep hover:shadow-card-hover"
     >
       <h3 className="line-clamp-2 text-base font-extrabold leading-6 group-hover:text-teal-deep">{prompt.title}</h3>
-      {prompt.description && <p className="mt-2 line-clamp-2 text-xs leading-5 text-muted">{prompt.description}</p>}
+      {prompt.description && <p className="mt-2 line-clamp-2 text-xs leading-5 text-body">{prompt.description}</p>}
 
       <div className="mt-4 flex flex-wrap gap-1.5">
         {(prompt.model || []).slice(0, 3).map((model) => (
@@ -19,7 +19,7 @@ export function PromptCard({ prompt }: { prompt: Prompt }) {
         ))}
       </div>
 
-      <div className="mt-auto pt-4 text-xs font-semibold text-muted transition group-hover:text-teal-deep">
+      <div className="mt-auto pt-4 text-xs font-semibold text-body transition group-hover:text-teal-deep">
         查看提示词
         <span aria-hidden="true" className="ml-1 inline-block transition-transform group-hover:translate-x-0.5">
           →

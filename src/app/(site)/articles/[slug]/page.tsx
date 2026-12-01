@@ -50,7 +50,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
         <span>/</span>
         <Link href="/articles" className="hover:text-teal-deep">文章笔记</Link>
         <span>/</span>
-        <span className="max-w-[16rem] truncate text-ink/70">{article.title}</span>
+        <span className="max-w-[16rem] truncate text-muted">{article.title}</span>
       </nav>
 
       <article className="mx-auto max-w-3xl">
@@ -59,7 +59,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
           <Badge tone="yellow">{articleTypeLabels[article.type || 'note'] ?? '笔记'}</Badge>
           <span className="text-xs text-muted">{formatDate(article.publishedAt || article.createdAt)}</span>
         </div>
-        {article.excerpt && <p className="mt-4 text-base leading-7 text-muted">{article.excerpt}</p>}
+        {article.excerpt && <p className="mt-4 text-base leading-7 text-body">{article.excerpt}</p>}
 
         {cover && (
           <img
@@ -77,7 +77,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
         {article.tags && article.tags.length > 0 && (
           <div className="mt-6 flex flex-wrap gap-2">
             {article.tags.map((tag) => (
-              <span key={typeof tag === 'object' ? tag.id : tag} className="rounded-full bg-cream-deep px-3 py-1 text-xs font-semibold text-ink/70">
+              <span key={typeof tag === 'object' ? tag.id : tag} className="rounded-full bg-cream-deep px-3 py-1 text-xs font-semibold text-body">
                 #{typeof tag === 'object' ? tag.name : tag}
               </span>
             ))}

@@ -21,7 +21,7 @@ export async function SiteHeader() {
           />
           <span className="min-w-0">
             <span className="block truncate text-base font-extrabold tracking-tight">{settings.siteName}</span>
-            <span className="hidden truncate text-[11px] text-muted sm:block">{settings.tagline}</span>
+            <span className="hidden truncate text-xs text-muted sm:block">{settings.tagline}</span>
           </span>
         </Link>
 

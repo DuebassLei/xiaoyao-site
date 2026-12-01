@@ -31,7 +31,7 @@ export default async function PromptsPage({ searchParams }: PageProps) {
     <Container className="py-10 sm:py-14">
       <div className="max-w-2xl">
         <h1 className="text-3xl font-black tracking-tight sm:text-4xl">提示词</h1>
-        <p className="mt-3 text-sm leading-7 text-muted">
+        <p className="mt-3 text-sm leading-7 text-body">
           这些是我自己常用的提示词模板。复制后按你的任务改一改，比追求“万能提示词”更有效。
         </p>
       </div>

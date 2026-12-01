@@ -33,7 +33,7 @@ export default async function HomePage() {
               <br />
               收进一个安静的小站。
             </h1>
-            <p className="mt-5 max-w-xl text-sm leading-7 text-muted sm:text-base">
+            <p className="mt-5 max-w-xl text-sm leading-7 text-body sm:text-base">
               {settings.description || '记录 AI 工具、提示词和日常学习笔记。不追热点，只留下真正用得上的东西。'}
             </p>
 
@@ -54,7 +54,7 @@ export default async function HomePage() {
               ))}
             </div>
 
-            <p className="mt-5 text-xs font-medium text-muted">
+            <p className="mt-5 text-xs font-medium text-body">
               个人学习与分享 · 非商业站点 · 无注册 / 无评论 / 无广告
             </p>
           </div>
@@ -69,7 +69,7 @@ export default async function HomePage() {
               className="relative w-full rounded-[3rem] border-4 border-white object-cover shadow-[0_20px_60px_rgba(47,158,158,0.25)]"
             />
             <div className="absolute -bottom-5 -left-8 flex items-center gap-1.5 rounded-2xl border-2 border-ink/10 bg-white px-4 py-3 text-xs font-bold shadow-lg">
-              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-yellow-deep" fill="currentColor" aria-hidden="true">
+              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-teal-deep" fill="currentColor" aria-hidden="true">
                 <path d="M12 2.5 14 9l6.5 2-6.5 2-2 6.5-2-6.5L3.5 11 10 9Z" />
               </svg>
               AI 工具 · 提示词 · 笔记
@@ -91,7 +91,7 @@ export default async function HomePage() {
                 <CategoryIcon slug={category.slug} className="h-5 w-5" />
               </span>
               <div className="mt-3 text-sm font-extrabold group-hover:text-teal-deep">{category.name}</div>
-              <div className="mt-1 line-clamp-2 min-h-8 text-[11px] leading-4 text-muted">{category.description}</div>
+              <div className="mt-1 line-clamp-2 min-h-10 text-xs leading-5 text-body">{category.description}</div>
             </Link>
           ))}
         </div>
@@ -131,7 +131,7 @@ export default async function HomePage() {
           <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/40 blur-2xl" />
           <div className="relative max-w-2xl">
             <h2 className="text-2xl font-black tracking-tight">这是一个什么样的小站？</h2>
-            <p className="mt-3 text-sm leading-7 text-ink/75">
+            <p className="mt-3 text-sm leading-7 text-body">
               这里是我的个人学习记录：收集 AI 工具、整理提示词、写一点使用心得。没有注册、没有评论、没有广告，也不提供任何账号或代充服务。
             </p>
             <div className="mt-6 flex flex-wrap gap-3">

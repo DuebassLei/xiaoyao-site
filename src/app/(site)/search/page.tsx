@@ -36,7 +36,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
     <Container className="py-10 sm:py-14">
       <div className="mx-auto max-w-2xl text-center">
         <h1 className="text-3xl font-black tracking-tight sm:text-4xl">搜索小站</h1>
-        <p className="mt-3 text-sm text-muted">工具、提示词、文章，一次搜完。</p>
+        <p className="mt-3 text-sm text-body">工具、提示词、文章，一次搜完。</p>
         <div className="mt-6">
           <SearchInput action="/search" defaultValue={keyword} placeholder="输入关键词，比如 写作、Claude、提示词" />
         </div>
