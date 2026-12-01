@@ -162,6 +162,10 @@ curl https://你的域名/api/health
 docker compose exec web npm run seed
 ```
 
+> seed 脚本会自动把当前进程切到 development 模式来建表，所以**全新空数据库也能一次跑通**，不需要手动改 `NODE_ENV`，也不需要 `--env-file=.env`（容器里没有该文件，环境变量由 compose 注入）。
+>
+> 如果之前已经用旧命令建过表但只写入了部分数据，重跑一次 seed 即可，它是按 slug upsert 的，幂等安全。
+
 会创建：
 
 - 管理员账号（来自 `.env`）

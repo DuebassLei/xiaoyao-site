@@ -2,7 +2,12 @@ import 'dotenv/config'
 import path from 'path'
 import { getPayload } from 'payload'
 
-import config from './payload.config'
+// Payload 只有在 NODE_ENV !== 'production' 时才会自动建表（push）。
+// 生产环境的数据库 volume 是空的，seed 必须在 development 模式下跑一次来建表并写入初始数据。
+// 用动态 import 保证在加载 config 之前就把 NODE_ENV 切好（静态 import 会被提升，改不到）。
+// 该设置只作用于当前 seed 进程，不会影响正在运行的 web 服务。
+process.env.NODE_ENV = 'development'
+const { default: config } = await import('./payload.config')
 
 const payload = await getPayload({ config })
 
