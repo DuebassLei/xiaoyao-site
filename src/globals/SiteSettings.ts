@@ -15,6 +15,23 @@ export const SiteSettings: GlobalConfig = {
     { name: 'tagline', type: 'text', label: '副标题', defaultValue: 'AI 工具 / 提示词 / 学习笔记' },
     { name: 'description', type: 'textarea', label: '站点描述' },
     { name: 'logo', type: 'upload', relationTo: 'media', label: 'Logo' },
+    {
+      name: 'qrImage',
+      type: 'upload',
+      relationTo: 'media',
+      label: '二维码图片',
+      admin: {
+        description: '上传微信、公众号或联系方式二维码；留空则底部不显示。建议使用清晰的正方形图片。',
+      },
+    },
+    {
+      name: 'qrName',
+      type: 'text',
+      label: '二维码名称',
+      admin: {
+        description: '显示在二维码上方，例如「微信公众号」「微信联系我」；留空则显示「二维码」。',
+      },
+    },
     { name: 'contactEmail', type: 'email', label: '联系邮箱' },
     {
       name: 'githubUrl',

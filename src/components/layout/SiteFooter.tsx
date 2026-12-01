@@ -6,10 +6,13 @@ import { Container } from '../ui/Container'
 export async function SiteFooter() {
   const settings = await getSiteSettings()
   const year = new Date().getFullYear()
+  const qrImage = settings.qrImage && typeof settings.qrImage === 'object' ? settings.qrImage : null
+  const qrUrl = qrImage?.url
+  const qrAlt = settings.qrName || qrImage?.alt || '站点二维码'
 
   return (
     <footer className="mt-20 border-t border-line bg-white/60">
-      <Container className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
+      <Container className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-5">
         <div className="sm:col-span-2">
           <div className="flex items-center gap-2.5">
             <img
@@ -48,6 +51,22 @@ export async function SiteFooter() {
             )}
           </div>
         </div>
+
+        {qrUrl && (
+          <div>
+            <h3 className="text-sm font-bold">{settings.qrName || '二维码'}</h3>
+            <div className="mt-4 inline-flex rounded-2xl border border-line bg-white p-2.5 shadow-card">
+              <img
+                src={qrUrl}
+                alt={qrAlt}
+                width={128}
+                height={128}
+                loading="lazy"
+                className="h-32 w-32 rounded-xl object-contain"
+              />
+            </div>
+          </div>
+        )}
       </Container>
 
       <div className="border-t border-line py-5">

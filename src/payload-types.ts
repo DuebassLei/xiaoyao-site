@@ -655,6 +655,14 @@ export interface SiteSetting {
   tagline?: string | null;
   description?: string | null;
   logo?: (number | null) | Media;
+  /**
+   * 上传微信、公众号或联系方式二维码；留空则底部不显示。建议使用清晰的正方形图片。
+   */
+  qrImage?: (number | null) | Media;
+  /**
+   * 显示在二维码上方，例如「微信公众号」「微信联系我」；留空则显示「二维码」。
+   */
+  qrName?: string | null;
   contactEmail?: string | null;
   /**
    * 填写完整地址，例如 https://github.com/yourname；留空则前台不显示图标。
@@ -675,6 +683,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   tagline?: T;
   description?: T;
   logo?: T;
+  qrImage?: T;
+  qrName?: T;
   contactEmail?: T;
   githubUrl?: T;
   icp?: T;
