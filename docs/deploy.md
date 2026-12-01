@@ -1,0 +1,372 @@
+# 上线部署手册
+
+适用：小钥的小站 · Next.js + Payload + SQLite + Docker Compose + Caddy。
+
+## 0. 部署架构
+
+```text
+浏览器
+  │
+  ▼
+Caddy :80 / :443  （自动 HTTPS）
+  │
+  ▼
+web:3000          Next.js 前台 + Payload 后台
+  ├── /app/data/payload.db      SQLite（Docker volume: xiaoyao_data）
+  └── /app/public/media         上传图片（Docker volume: xiaoyao_media）
+```
+
+- 应用容器不直接暴露 3000 端口，只允许 Caddy 访问。
+- SQLite 和图片都在 named volume 里，重新构建镜像不会丢。
+- 后台地址：`https://你的域名/admin`
+
+## 1. 上线前准备
+
+- 已备案的大陆服务器（建议 2C2G 以上）
+- 域名已解析到服务器 IP（A 记录）
+- ICP 备案已完成；上线后 30 日内完成公安备案
+- 服务器放行 `22`、`80`、`443` 端口
+- 安装 Docker 和 Docker Compose
+
+DNS 示例：
+
+```text
+类型   主机记录   记录值
+A      @          你的服务器 IP
+A      www        你的服务器 IP
+```
+
+## 2. 安装 Docker（Ubuntu 示例）
+
+```bash
+curl -fsSL https://get.docker.com | sh
+sudo systemctl enable --now docker
+sudo usermod -aG docker $USER
+```
+
+重新登录 SSH 后验证：
+
+```bash
+docker --version
+docker compose version
+```
+
+> CentOS / Debian / 阿里云 Linux 请按官方文档安装。国内服务器如果拉取镜像慢，可以配置阿里云镜像加速。
+
+## 3. 上传代码
+
+方式一：先推到 GitHub / Gitee，再在服务器 clone。
+
+```bash
+git clone <你的仓库地址> xiaoyao-site
+cd xiaoyao-site
+```
+
+方式二：本地 rsync（不要传 node_modules、.next、data、.env）：
+
+```bash
+rsync -avz --exclude node_modules --exclude .next --exclude data \
+  --exclude public/media --exclude .env \
+  ./xiaoyao-site/ user@服务器IP:/opt/xiaoyao-site/
+```
+
+## 4. 生产环境变量
+
+```bash
+cd /opt/xiaoyao-site
+cp .env.example .env
+chmod 600 .env
+nano .env
+```
+
+生产环境 `.env` 示例：
+
+```text
+DATABASE_URI=file:/app/data/payload.db
+PAYLOAD_SECRET=把这里换成一串足够长的随机字符串
+NEXT_PUBLIC_SERVER_URL=https://你的域名
+SITE_DOMAIN=你的域名
+ADMIN_EMAIL=你的邮箱
+ADMIN_PASSWORD=一个强密码
+TZ=Asia/Shanghai
+```
+
+生成 `PAYLOAD_SECRET`：
+
+```bash
+openssl rand -base64 48
+```
+
+注意：
+
+- `NEXT_PUBLIC_SERVER_URL` 必须带 `https://`，结尾不要加 `/`。
+- `SITE_DOMAIN` 只写域名，不带 `https://`，不带 `/`。
+- `DATABASE_URI` 在 Docker 里会被 `docker-compose.yml` 覆盖为 `file:/app/data/payload.db`，保持这个值即可。
+- `.env` 不要提交到 Git。
+- `PAYLOAD_SECRET` 上线后不要随意修改，否则后台登录会话会失效（数据不受影响）。
+
+## 5. 环境变量说明
+
+| 变量 | 必填 | 示例 | 说明 |
+|---|---|---|---|
+| `DATABASE_URI` | 是 | `file:/app/data/payload.db` | SQLite 文件路径 |
+| `PAYLOAD_SECRET` | 是 | 随机 48 字节 | Payload 加密密钥 |
+| `NEXT_PUBLIC_SERVER_URL` | 是 | `https://xiaoyao.example.com` | 站点完整地址，用于 SEO/sitemap |
+| `SITE_DOMAIN` | 是 | `xiaoyao.example.com` | Caddy 申请证书的域名 |
+| `ADMIN_EMAIL` | 是 | `you@example.com` | 首次 seed 创建的管理员邮箱 |
+| `ADMIN_PASSWORD` | 是 | 强密码 | 首次 seed 创建的管理员密码 |
+| `TZ` | 否 | `Asia/Shanghai` | 容器时区 |
+| `NODE_ENV` | 自动 | `production` | 由 compose 设置，不用写进 `.env` |
+
+## 6. 校验配置
+
+```bash
+docker compose config
+```
+
+确认：
+
+- `NEXT_PUBLIC_SERVER_URL` 是 https 域名
+- `SITE_DOMAIN` 是裸域名
+- `PAYLOAD_SECRET` 不是示例值
+- 没有把 `.env` 里的密码打印到公开日志
+
+## 7. 构建并启动
+
+```bash
+docker compose build
+docker compose up -d
+docker compose ps
+docker compose logs -f web
+```
+
+Caddy 会自动申请 HTTPS 证书。首次启动可能需要几十秒。
+
+检查：
+
+```bash
+curl https://你的域名/api/health
+```
+
+返回：
+
+```json
+{"ok":true,"service":"xiaoyao-site","time":"..."}
+```
+
+## 8. 首次初始化
+
+只在**第一次部署**执行：
+
+```bash
+docker compose exec web npm run seed
+```
+
+会创建：
+
+- 管理员账号（来自 `.env`）
+- 8 个分类、10 个标签
+- 15 个示例工具
+- 6 篇文章、6 个提示词、3 个单页
+- 站点设置和 Logo
+
+> 后续更新不要随便执行 seed，它会覆盖同 slug 的示例内容。你自己在后台改过的同 slug 内容会被重置。
+
+## 9. 首次登录后
+
+打开：
+
+```text
+https://你的域名/admin
+```
+
+用 `.env` 里的 `ADMIN_EMAIL` / `ADMIN_PASSWORD` 登录，然后：
+
+1. 修改管理员密码。
+2. 进入「系统 → 站点设置」：
+   - 站点名称
+   - 副标题
+   - 联系邮箱
+   - ICP 备案号
+   - 公安备案号
+   - Footer 文案
+3. 新建或编辑一个工具，确认前台能看到。
+4. 打开首页、工具页、文章页、提示词页检查移动端。
+
+## 10. 日常更新
+
+更新前先备份数据库：
+
+```bash
+mkdir -p backups
+docker compose exec -T web sh -c 'cat /app/data/payload.db' > backups/payload-$(date +%F).db
+```
+
+拉代码并重建：
+
+```bash
+git pull
+docker compose build
+docker compose up -d
+docker compose ps
+docker compose logs -f web
+```
+
+一般不需要再执行 `npm run seed`。
+
+如果改了 collections 字段，建议先在本地或测试环境验证，再上线。
+
+## 11. 回滚
+
+```bash
+git log --oneline
+git checkout <上一个稳定版本>
+docker compose build
+docker compose up -d
+```
+
+数据库 volume 不会因为回滚镜像而丢失，但仍建议先备份。
+
+## 12. 备份与恢复
+
+### 备份数据库
+
+```bash
+docker compose exec -T web sh -c 'cat /app/data/payload.db' > backups/payload-$(date +%F).db
+```
+
+### 备份图片
+
+```bash
+docker run --rm \
+  -v xiaoyao-site_xiaoyao_media:/media:ro \
+  -v "$PWD/backups":/backup \
+  alpine tar czf /backup/media-$(date +%F).tar.gz -C /media .
+```
+
+卷名前缀默认是项目目录名，可用：
+
+```bash
+docker volume ls | grep xiaoyao
+```
+
+### 恢复数据库
+
+```bash
+docker compose down
+docker run --rm \
+  -v xiaoyao-site_xiaoyao_data:/data \
+  -v "$PWD/backups":/backup \
+  alpine sh -c 'cp /backup/payload-2026-12-01.db /data/payload.db'
+docker compose up -d
+```
+
+### 建议
+
+- 每天备份一次，至少保留 7 天
+- 备份文件同步到 OSS / COS / 另一台机器
+- 大版本更新前手动备份一次
+
+## 13. HTTPS 证书排查
+
+查看 Caddy 日志：
+
+```bash
+docker compose logs -f caddy
+```
+
+常见原因：
+
+1. 域名没有解析到服务器 IP。
+2. 80 / 443 端口没放行。
+3. 服务器有别的 Nginx/Apache 占用 80/443。
+4. 云厂商安全组没放行。
+5. 套了 CDN，回源或证书模式配置不对。
+
+确认端口：
+
+```bash
+sudo ss -lntp | grep -E ':80|:443'
+```
+
+重启 Caddy：
+
+```bash
+docker compose restart caddy
+```
+
+## 14. 换域名
+
+1. 新域名解析到服务器 IP。
+2. 修改 `.env`：
+
+```text
+NEXT_PUBLIC_SERVER_URL=https://新域名
+SITE_DOMAIN=新域名
+```
+
+3. 重建并重启：
+
+```bash
+docker compose up -d --build
+docker compose restart caddy
+```
+
+4. 后台检查站点设置里的链接和备案信息。
+
+## 15. 常见问题
+
+### 后台打不开 / 白屏
+
+```bash
+docker compose logs -f web
+```
+
+确认 `(payload)/layout.tsx` 顶部有：
+
+```ts
+import '@payloadcms/next/css'
+```
+
+### 图片上传后 404
+
+确认 `xiaoyao_media` 卷挂载正常：
+
+```bash
+docker compose exec web ls -la public/media
+```
+
+### 数据库锁住
+
+个人站写入很少，一般不会遇到。避免多个容器同时写同一个 SQLite 文件。
+
+### 修改了 collections 但报错
+
+本地执行：
+
+```bash
+npm run generate:types
+npm run generate:importmap
+npm run build
+```
+
+### 忘记管理员密码
+
+如果还能登录其他管理员，直接在后台改。如果完全进不去，可以在服务器上用 Payload API 或临时脚本重置；操作前先备份数据库。
+
+## 16. 上线检查清单
+
+- [ ] 域名已备案并解析到服务器
+- [ ] 80 / 443 端口已放行
+- [ ] `.env` 已改强密码和随机 `PAYLOAD_SECRET`
+- [ ] `NEXT_PUBLIC_SERVER_URL` 和 `SITE_DOMAIN` 正确
+- [ ] `docker compose config` 无示例值
+- [ ] `docker compose up -d` 成功
+- [ ] `/api/health` 返回 200
+- [ ] `/admin` 可登录
+- [ ] 已修改管理员密码
+- [ ] 已填写 ICP / 公安备案号
+- [ ] 首页、工具、文章、提示词移动端正常
+- [ ] 公网写入返回 403
+- [ ] 已做第一次数据库和图片备份
+- [ ] 隐私政策、免责声明、关于页可访问

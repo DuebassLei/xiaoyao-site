@@ -8,8 +8,9 @@ services:
       NODE_ENV: production
       DATABASE_URI: file:/app/data/payload.db
       NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL}
-    ports:
-      - "3000:3000"
+      TZ: ${TZ:-Asia/Shanghai}
+    expose:
+      - "3000"
     volumes:
       - xiaoyao_data:/app/data
       - xiaoyao_media:/app/public/media

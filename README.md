@@ -7,6 +7,12 @@
 - 技术栈：Next.js 16 + React 19 + Payload CMS 3 + SQLite + Tailwind CSS 4
 - 部署：Docker Compose + Caddy，一条命令上线
 
+## 文档
+
+- [上线部署手册](docs/deploy.md)
+- [工程契约](docs/contracts.md)
+- [多 Agent 实施计划](docs/agent-plan.md)
+
 ## 本地启动
 
 要求 Node.js 24.22.3+（Payload 3.94 要求）。
@@ -88,6 +94,8 @@ Caddyfile
 
 ## Docker 部署
 
+> 完整的服务器准备、DNS、环境变量、HTTPS 证书、备份、回滚和上线检查清单见 [docs/deploy.md](docs/deploy.md)。
+
 ### 1. 准备服务器
 
 - 一台已备案的大陆服务器
@@ -110,6 +118,7 @@ NEXT_PUBLIC_SERVER_URL=https://你的域名
 SITE_DOMAIN=你的域名
 ADMIN_EMAIL=你的邮箱
 ADMIN_PASSWORD=一个强密码
+TZ=Asia/Shanghai
 ```
 
 `PAYLOAD_SECRET` 可以用：
@@ -118,12 +127,20 @@ ADMIN_PASSWORD=一个强密码
 openssl rand -base64 48
 ```
 
+校验配置：
+
+```bash
+docker compose config
+```
+
 ### 3. 构建并启动
 
 ```bash
 docker compose up -d --build
 docker compose exec web npm run seed
 ```
+
+`npm run seed` 只在第一次部署时执行。它会写入示例内容；后续更新不要重复执行，否则会覆盖同 slug 的示例内容。
 
 打开 `https://你的域名/admin` 登录后台。
 
@@ -139,12 +156,23 @@ curl https://你的域名/api/health
 
 ### 5. 更新版本
 
+先备份数据库：
+
 ```bash
-git pull
-docker compose up -d --build
+mkdir -p backups
+docker compose exec -T web sh -c 'cat /app/data/payload.db' > backups/payload-$(date +%F).db
 ```
 
-SQLite 数据和上传图片在 Docker named volume 里，重新构建不会丢。
+然后拉代码并重建：
+
+```bash
+git pull
+docker compose build
+docker compose up -d
+docker compose ps
+```
+
+一般不需要再执行 `npm run seed`。SQLite 数据和上传图片在 Docker named volume 里，重新构建不会丢。
 
 ## 备份与恢复
 
