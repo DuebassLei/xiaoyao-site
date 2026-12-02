@@ -96,6 +96,11 @@ export default buildConfig({
       url: process.env.DATABASE_URI || 'file:./data/payload.db',
     },
     push: process.env.NODE_ENV !== 'production',
+    // SQLite 单文件库被 web 进程和 seed/迁移脚本同时访问时，默认 busyTimeout=0 会立刻抛
+    // SQLITE_BUSY: database is locked。给写操作留 15 秒排队时间。
+    busyTimeout: 15_000,
+    // WAL 模式让读不阻塞写、写不阻塞读，多进程场景必需。
+    wal: true,
   }),
   sharp,
 })

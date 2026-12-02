@@ -139,10 +139,13 @@ docker compose config
 
 ```bash
 docker compose up -d --build
-docker compose exec web npm run seed
+# 首次初始化：先停 web 再用一次性容器跑，避免和 web 进程抢 SQLite 写锁
+docker compose stop web
+docker compose run --rm --no-deps web npm run seed
+docker compose start web
 ```
 
-`npm run seed` 只在第一次部署时执行。它会写入示例内容；后续更新不要重复执行，否则会覆盖同 slug 的示例内容。
+`npm run seed` 只在第一次部署时执行。它会写入示例内容；后续更新不要重复执行，否则会覆盖同 slug 的示例内容。中途失败可以直接重跑（按 slug upsert，幂等）。
 
 打开 `https://你的域名/admin` 登录后台。
 

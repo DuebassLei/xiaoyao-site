@@ -15,55 +15,98 @@ const payload = await getPayload({ config })
 const adminEmail = process.env.ADMIN_EMAIL || 'admin@xiaoyao.local'
 const adminPassword = process.env.ADMIN_PASSWORD || 'xiaoyao-admin-2026'
 
+// SQLite 是单写库：web 服务正在运行时跑 seed，写操作偶尔会撞上 SQLITE_BUSY
+// （报错顶层是 DrizzleQueryError，真正原因在 cause 里的 "database is locked"）。
+// 这里按指数退避重试，避免因为一次锁冲突让整个 seed 中断在半路。
+function errorChainMessage(error: unknown): string {
+  const parts: string[] = []
+  let current: unknown = error
+  for (let depth = 0; depth < 5 && current; depth += 1) {
+    if (current instanceof Error) {
+      parts.push(current.message)
+      current = (current as Error & { cause?: unknown }).cause
+    } else {
+      parts.push(String(current))
+      break
+    }
+  }
+  return parts.join(' | ')
+}
+
+const isDatabaseBusy = (error: unknown) => /SQLITE_BUSY|database is locked/i.test(errorChainMessage(error))
+
+async function withRetry<T>(label: string, run: () => Promise<T>, attempts = 8): Promise<T> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await run()
+    } catch (error) {
+      if (attempt >= attempts || !isDatabaseBusy(error)) throw error
+      const wait = Math.min(1000 * attempt, 5000)
+      console.warn(`数据库忙（${label}），${wait}ms 后重试（${attempt}/${attempts - 1}）`)
+      await new Promise((resolve) => setTimeout(resolve, wait))
+    }
+  }
+}
+
 async function ensureAdmin() {
-  const existing = await payload.find({
-    collection: 'users',
-    where: { email: { equals: adminEmail } },
-    limit: 1,
-    overrideAccess: true,
-  })
+  const existing = await withRetry('查询管理员', () =>
+    payload.find({
+      collection: 'users',
+      where: { email: { equals: adminEmail } },
+      limit: 1,
+      overrideAccess: true,
+    }),
+  )
 
   if (existing.docs.length > 0) {
     console.log(`管理员已存在：${adminEmail}`)
     return
   }
 
-  await payload.create({
-    collection: 'users',
-    data: {
-      email: adminEmail,
-      password: adminPassword,
-      name: '小钥',
-      role: 'admin',
-    },
-    overrideAccess: true,
-  })
+  await withRetry('创建管理员', () =>
+    payload.create({
+      collection: 'users',
+      data: {
+        email: adminEmail,
+        password: adminPassword,
+        name: '小钥',
+        role: 'admin',
+      },
+      overrideAccess: true,
+    }),
+  )
   console.log(`已创建管理员：${adminEmail}`)
 }
 
 async function upsertDoc(collection: any, slug: string, data: Record<string, unknown>) {
-  const existing = await payload.find({
-    collection,
-    where: { slug: { equals: slug } },
-    limit: 1,
-    overrideAccess: true,
-  })
+  const existing = await withRetry(`查询 ${collection}/${slug}`, () =>
+    payload.find({
+      collection,
+      where: { slug: { equals: slug } },
+      limit: 1,
+      overrideAccess: true,
+    }),
+  )
 
   if (existing.docs.length > 0) {
-    const doc = await payload.update({
-      collection,
-      id: (existing.docs[0] as { id: number }).id,
-      data,
-      overrideAccess: true,
-    })
+    const doc = await withRetry(`更新 ${collection}/${slug}`, () =>
+      payload.update({
+        collection,
+        id: (existing.docs[0] as { id: number }).id,
+        data,
+        overrideAccess: true,
+      }),
+    )
     return doc.id as number
   }
 
-  const doc = await payload.create({
-    collection,
-    data: { ...data, slug },
-    overrideAccess: true,
-  })
+  const doc = await withRetry(`创建 ${collection}/${slug}`, () =>
+    payload.create({
+      collection,
+      data: { ...data, slug },
+      overrideAccess: true,
+    }),
+  )
   return doc.id as number
 }
 
@@ -654,41 +697,47 @@ Text:
   }
   console.log(`已写入 ${pageSeed.length} 个单页`)
 
-  const logoExisting = await payload.find({
-    collection: 'media',
-    where: { alt: { equals: '小钥的小站 Logo' } },
-    limit: 1,
-    overrideAccess: true,
-  })
+  const logoExisting = await withRetry('查询 logo', () =>
+    payload.find({
+      collection: 'media',
+      where: { alt: { equals: '小钥的小站 Logo' } },
+      limit: 1,
+      overrideAccess: true,
+    }),
+  )
 
   let logoId = (logoExisting.docs[0] as { id: number } | undefined)?.id
   if (!logoId) {
-    const logo = await payload.create({
-      collection: 'media',
-      data: { alt: '小钥的小站 Logo' },
-      filePath: path.resolve(process.cwd(), 'public/logo.png'),
-      overrideAccess: true,
-    })
+    const logo = await withRetry('上传 logo', () =>
+      payload.create({
+        collection: 'media',
+        data: { alt: '小钥的小站 Logo' },
+        filePath: path.resolve(process.cwd(), 'public/logo.png'),
+        overrideAccess: true,
+      }),
+    )
     logoId = logo.id as number
   }
 
-  await payload.updateGlobal({
-    slug: 'site-settings',
-    data: {
-      siteName: '小钥的小站',
-      tagline: 'AI 工具 / 提示词 / 学习笔记',
-      description: '一个个人学习和分享的小站，记录 AI 工具、提示词和日常学习笔记。',
-      logo: logoId,
-      contactEmail: 'hello@xiaoyao.site',
-      githubUrl: 'https://github.com/DuebassLei',
-      icp: '',
-      policeRecord: '',
-      footerText: '个人学习与分享，非商业站点',
-      worksTitle: '作品集',
-      worksIntro: '这里放我自己做的东西：网站、小程序、开源小项目，以及一些视觉上的尝试。每个作品都能点进去看实际效果。',
-    },
-    overrideAccess: true,
-  })
+  await withRetry('写入站点设置', () =>
+    payload.updateGlobal({
+      slug: 'site-settings',
+      data: {
+        siteName: '小钥的小站',
+        tagline: 'AI 工具 / 提示词 / 学习笔记',
+        description: '一个个人学习和分享的小站，记录 AI 工具、提示词和日常学习笔记。',
+        logo: logoId,
+        contactEmail: 'hello@xiaoyao.site',
+        githubUrl: 'https://github.com/DuebassLei',
+        icp: '',
+        policeRecord: '',
+        footerText: '个人学习与分享，非商业站点',
+        worksTitle: '作品集',
+        worksIntro: '这里放我自己做的东西：网站、小程序、开源小项目，以及一些视觉上的尝试。每个作品都能点进去看实际效果。',
+      },
+      overrideAccess: true,
+    }),
+  )
 
   console.log('站点设置已更新')
   console.log('Seed 完成')

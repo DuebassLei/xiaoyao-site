@@ -159,12 +159,20 @@ curl https://你的域名/api/health
 只在**第一次部署**执行：
 
 ```bash
-docker compose exec web npm run seed
+# 先停掉 web，避免两个进程同时写同一个 SQLite 文件
+docker compose stop web
+# 用一次性容器跑 seed（web 已停，不能再用 exec）
+docker compose run --rm --no-deps web npm run seed
+docker compose start web
 ```
 
-> seed 脚本会自动把当前进程切到 development 模式来建表，所以**全新空数据库也能一次跑通**，不需要手动改 `NODE_ENV`，也不需要 `--env-file=.env`（容器里没有该文件，环境变量由 compose 注入）。
+> **为什么要先停 web**：SQLite 是单写库，`docker compose exec web` 会在**同一个容器里**再起一个 node 进程，和正在服务的 web 进程抢同一把写锁，一旦撞上就报 `SQLITE_BUSY: database is locked`，seed 会中断在半路（表现为「已写入 15 个工具 / 6 篇文章」之后就报错）。
 >
-> 如果之前已经用旧命令建过表但只写入了部分数据，重跑一次 seed 即可，它是按 slug upsert 的，幂等安全。
+> 配置里已经加了 `busyTimeout: 15000` + `wal: true`（读不阻塞写，写会排队等待），正常情况下并发也不容易失败；但 seed 会改表结构，仍旧建议停服执行。
+>
+> 如果 seed 中途失败：它是按 slug upsert 的，**幂等安全**，直接按上面的命令重跑即可，不会产生重复数据。
+>
+> seed 脚本会自动把当前进程切到 development 模式来建表，所以**全新空数据库也能一次跑通**，不需要手动改 `NODE_ENV`，也不需要 `--env-file=.env`（容器里没有该文件，环境变量由 compose 注入）。
 
 会创建：
 
@@ -199,11 +207,16 @@ https://你的域名/admin
 
 ## 10. 日常更新
 
-更新前先备份数据库：
+更新前先备份数据库（**开 WAL 后不能只 cat 主文件**，见第 12 节）：
 
 ```bash
 mkdir -p backups
-docker compose exec -T web sh -c 'cat /app/data/payload.db' > backups/payload-$(date +%F).db
+docker compose stop web
+docker run --rm \
+  -v xiaoyao-site_xiaoyao_data:/data:ro \
+  -v "$PWD/backups":/backup \
+  alpine tar czf "/backup/db-$(date +%F-%H%M).tar.gz" -C /data .
+docker compose start web
 ```
 
 拉代码并重建：
@@ -235,9 +248,20 @@ docker compose up -d
 
 ### 备份数据库
 
+数据库现在是 **WAL 模式**（`wal: true`），写入会先落在 `payload.db-wal` 里，
+所以**只 `cat payload.db` 会漏数据**。正确做法是停服后整目录打包：
+
 ```bash
-docker compose exec -T web sh -c 'cat /app/data/payload.db' > backups/payload-$(date +%F).db
+mkdir -p backups
+docker compose stop web
+docker run --rm \
+  -v xiaoyao-site_xiaoyao_data:/data:ro \
+  -v "$PWD/backups":/backup \
+  alpine tar czf "/backup/db-$(date +%F-%H%M).tar.gz" -C /data .
+docker compose start web
 ```
+
+如果不想停服，用内容级导出（`npm run data:export`，见本节末尾），它对正在运行的服务是安全的。
 
 ### 备份图片
 
@@ -261,9 +285,11 @@ docker compose down
 docker run --rm \
   -v xiaoyao-site_xiaoyao_data:/data \
   -v "$PWD/backups":/backup \
-  alpine sh -c 'cp /backup/payload-2026-12-01.db /data/payload.db'
+  alpine sh -c 'rm -f /data/payload.db-wal /data/payload.db-shm && tar xzf /backup/db-2026-12-01-1200.tar.gz -C /data'
 docker compose up -d
 ```
+
+> 旧的 `-wal` / `-shm` 残留文件必须先删掉，否则会和还原出来的主库对不上。
 
 ### 内容级导入导出
 
