@@ -10,6 +10,7 @@
 | Next.js | 16.4.6（App Router） |
 | React | 19.3.1 |
 | Payload CMS | 3.94.2 |
+| import-export 插件 | 3.94.2（官方，与 Payload 同版本） |
 | 数据库 | SQLite（`@payloadcms/db-sqlite`） |
 | 样式 | Tailwind CSS 4 |
 | 部署 | Docker Compose + Caddy |
@@ -63,11 +64,13 @@ articles       文章：title, slug, type(note/tutorial/guide), excerpt, cover,
                content(markdown), tags, featured, status, publishedAt, seo
 prompts        提示词：title, slug, description, prompt, model, tags,
                exampleImage, sort, status, publishedAt, seo
+pages          单页：title, slug, content(markdown), status, seo
 works          作品：name, slug, tagline, cover, url, kind, tech, year,
                description, gallery, featured, sort, status, publishedAt, seo
-pages          单页：title, slug, content(markdown), status, seo
 site-settings  全局：siteName, tagline, description, logo, contactEmail,
                icp, policeRecord, footerText, worksTitle, worksIntro
+exports        导出文件：插件自动创建，staticDir=data/exports，仅管理员可读
+imports        导入文件：插件自动创建，staticDir=data/imports，仅管理员可读
 ```
 
 所有公开内容必须带 `status`，前台只展示 `published`。

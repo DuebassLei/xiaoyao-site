@@ -265,6 +265,26 @@ docker run --rm \
 docker compose up -d
 ```
 
+### 内容级导入导出
+
+不搬整库、只搬内容时用（内容 JSON + 图片一起打包）：
+
+```bash
+docker compose exec web npm run data:export
+docker compose cp web:/app/backups ./backups
+```
+
+导入到目标环境：
+
+```bash
+docker compose cp backups/export-xxx.tar.gz web:/app/backups/
+docker compose exec web npm run data:import -- backups/export-xxx.tar.gz
+```
+
+- 按 `slug` 幂等合并，重复执行不会产生重复记录
+- 图片按文件名复用，图片文件缺失会在结尾列出
+- 后台各内容集合列表页也有「导出 / 导入」按钮，但只导出记录、不含图片文件
+
 ### 建议
 
 - 每天备份一次，至少保留 7 天

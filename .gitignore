@@ -11,3 +11,6 @@ public/media/*
 next-env.d.ts
 *.tsbuildinfo
 .workbuddy
+backups
+data/exports
+data/imports

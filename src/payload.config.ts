@@ -3,9 +3,11 @@ import { fileURLToPath } from 'url'
 import { buildConfig } from 'payload'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { importExportPlugin } from '@payloadcms/plugin-import-export'
 import { zh } from '@payloadcms/translations/languages/zh'
 import sharp from 'sharp'
 
+import { isAdminOrEditor } from './collections/access'
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { Categories } from './collections/Categories'
@@ -41,6 +43,49 @@ export default buildConfig({
   },
   collections: [Tools, Categories, Tags, Articles, Prompts, Works, Pages, Media, Users],
   globals: [SiteSettings],
+  plugins: [
+    importExportPlugin({
+      // 只开放内容集合，账号和图片不参与导入导出
+      collections: [
+        { slug: 'articles', export: { disableJobsQueue: true }, import: { disableJobsQueue: true } },
+        { slug: 'prompts', export: { disableJobsQueue: true }, import: { disableJobsQueue: true } },
+        { slug: 'works', export: { disableJobsQueue: true }, import: { disableJobsQueue: true } },
+        { slug: 'tools', export: { disableJobsQueue: true }, import: { disableJobsQueue: true } },
+        { slug: 'categories', export: { disableJobsQueue: true }, import: { disableJobsQueue: true } },
+        { slug: 'tags', export: { disableJobsQueue: true }, import: { disableJobsQueue: true } },
+        { slug: 'pages', export: { disableJobsQueue: true }, import: { disableJobsQueue: true } },
+      ],
+      // 插件默认只关闭 update，其余按 Payload 默认公开，导出文件里含草稿，必须收紧到管理员
+      overrideExportCollection: ({ collection }) => {
+        collection.access = {
+          read: isAdminOrEditor,
+          create: isAdminOrEditor,
+          update: () => false,
+          delete: isAdminOrEditor,
+        }
+        if (typeof collection.upload === 'object') {
+          collection.upload = { ...collection.upload, staticDir: path.resolve(process.cwd(), 'data/exports') }
+        }
+        collection.labels = { singular: '导出文件', plural: '导出文件' }
+        collection.admin = { ...collection.admin, group: '数据迁移' }
+        return collection
+      },
+      overrideImportCollection: ({ collection }) => {
+        collection.access = {
+          read: isAdminOrEditor,
+          create: isAdminOrEditor,
+          update: () => false,
+          delete: isAdminOrEditor,
+        }
+        if (typeof collection.upload === 'object') {
+          collection.upload = { ...collection.upload, staticDir: path.resolve(process.cwd(), 'data/imports') }
+        }
+        collection.labels = { singular: '导入文件', plural: '导入文件' }
+        collection.admin = { ...collection.admin, group: '数据迁移' }
+        return collection
+      },
+    }),
+  ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || 'dev-secret',
   typescript: {

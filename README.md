@@ -45,6 +45,8 @@ npm run dev                # 开发
 npm run build              # 生产构建
 npm run start              # 生产启动
 npm run seed               # 初始化管理员和示例内容（可重复执行）
+npm run data:export        # 导出全部内容和图片到 backups/
+npm run data:import -- backups/export-xxx   # 从备份导入
 npm run generate:types     # 修改 collections 后生成类型
 npm run generate:importmap # 修改后台组件后生成 import map
 ```
@@ -204,6 +206,35 @@ docker compose up -d
 ```
 
 恢复图片类似，把 tar 解压回 `xiaoyao_media` 卷。
+
+## 数据导入导出
+
+两种方式，按场景选：
+
+**后台点按钮** —— 打开任意内容集合（文章笔记 / 提示词 / 作品集 / AI 工具等），列表右上角有「导出」「导入」，可选字段、选 CSV 或 JSON、按筛选条件导出。适合批量改内容。注意它只导出记录，不含图片文件。
+
+**命令整站迁移** —— 内容 JSON + 图片一起打包，适合换服务器或换数据库：
+
+```bash
+npm run data:export                              # 生成 backups/export-20261202-160000.tar.gz
+npm run data:import -- backups/export-20261202-160000.tar.gz
+```
+
+- 包含：分类、标签、图片、AI 工具、文章笔记、提示词、作品集、单页、站点设置
+- 导入按 `slug` 合并：已存在就更新，不存在就新建，可以反复执行不会产生重复
+- 图片按文件名复用，缺失的图片文件会在结论里列出来
+- 导入会自动建表，空库也能直接跑
+
+Docker 环境里用：
+
+```bash
+docker compose exec web npm run data:export
+docker compose cp web:/app/backups ./backups
+
+# 导入
+docker compose cp backups/export-xxx.tar.gz web:/app/backups/
+docker compose exec web npm run data:import -- backups/export-xxx.tar.gz
+```
 
 ## 个人备案合规注意
 
