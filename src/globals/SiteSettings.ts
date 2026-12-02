@@ -54,5 +54,24 @@ export const SiteSettings: GlobalConfig = {
     { name: 'icp', type: 'text', label: 'ICP 备案号' },
     { name: 'policeRecord', type: 'text', label: '公安备案号' },
     { name: 'footerText', type: 'text', label: 'Footer 文案' },
+    {
+      type: 'collapsible',
+      label: '作品集页面',
+      admin: { initCollapsed: true },
+      fields: [
+        {
+          name: 'worksTitle',
+          type: 'text',
+          label: '作品集标题',
+          admin: { description: '留空则显示「作品集」' },
+        },
+        {
+          name: 'worksIntro',
+          type: 'textarea',
+          label: '作品集简介',
+          admin: { description: '显示在作品集页标题下方，介绍你做什么类型的作品。' },
+        },
+      ],
+    },
   ],
 }

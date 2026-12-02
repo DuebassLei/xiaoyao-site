@@ -9,6 +9,7 @@ const links = [
   ['AI 工具', '/tools'],
   ['提示词', '/prompts'],
   ['文章笔记', '/articles'],
+  ['作品集', '/works'],
   ['关于本站', '/about'],
 ]
 

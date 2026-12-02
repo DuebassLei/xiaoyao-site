@@ -556,6 +556,42 @@ Text:
   }
   console.log(`已写入 ${promptSeed.length} 个提示词`)
 
+  const workSeed = [
+    {
+      slug: 'xiaoyao-site',
+      name: '小钥的小站',
+      tagline: '你现在看到的这个站点：AI 工具、提示词和学习笔记的个人内容站。',
+      url: 'https://xiaoyueai.site',
+      kind: 'website',
+      tech: ['Next.js', 'Payload CMS', 'Tailwind CSS', 'SQLite'],
+      year: '2026',
+      description: `## 做了什么
+
+一个自用的个人内容站，把 AI 工具库、可复制的提示词和日常学习笔记放在同一个地方。
+
+## 技术选择
+
+- **Next.js App Router**：页面服务端渲染，内容更新后立刻生效
+- **Payload CMS**：工具、提示词、文章和作品都在同一个后台维护
+- **SQLite + 本地图床**：单机部署，备份就是打包一个目录
+
+## 一点心得
+
+先把内容模型定清楚，再写页面，比边写页面边改字段省事得多。`,
+      featured: true,
+      sort: 1,
+    },
+  ]
+
+  for (const item of workSeed) {
+    await upsertDoc('works', item.slug, {
+      ...item,
+      status: 'published',
+      publishedAt: new Date().toISOString(),
+    })
+  }
+  console.log(`已写入 ${workSeed.length} 个作品`)
+
   const pageSeed = [
     {
       slug: 'about',
@@ -648,6 +684,8 @@ Text:
       icp: '',
       policeRecord: '',
       footerText: '个人学习与分享，非商业站点',
+      worksTitle: '作品集',
+      worksIntro: '这里放我自己做的东西：网站、小程序、开源小项目，以及一些视觉上的尝试。每个作品都能点进去看实际效果。',
     },
     overrideAccess: true,
   })

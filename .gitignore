@@ -10,3 +10,4 @@ public/media/*
 *.log
 next-env.d.ts
 *.tsbuildinfo
+.workbuddy

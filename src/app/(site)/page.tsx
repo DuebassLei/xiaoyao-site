@@ -3,22 +3,24 @@ import Link from 'next/link'
 import { ArticleCard } from '@/components/articles/ArticleCard'
 import { PromptCard } from '@/components/prompts/PromptCard'
 import { ToolCard } from '@/components/tools/ToolCard'
+import { WorkCard } from '@/components/works/WorkCard'
 import { buttonClass } from '@/components/ui/Button'
 import { CategoryIcon } from '@/components/ui/CategoryIcon'
 import { Container } from '@/components/ui/Container'
 import { SearchInput } from '@/components/ui/SearchInput'
 import { SectionHeader } from '@/components/ui/SectionHeader'
-import { getArticles, getCategories, getPrompts, getSiteSettings, getTools } from '@/lib/data'
+import { getArticles, getCategories, getPrompts, getSiteSettings, getTools, getWorks } from '@/lib/data'
 
 export const dynamic = 'force-dynamic'
 
 export default async function HomePage() {
-  const [settings, categories, featuredTools, latestArticles, latestPrompts] = await Promise.all([
+  const [settings, categories, featuredTools, latestArticles, latestPrompts, works] = await Promise.all([
     getSiteSettings(),
     getCategories(),
     getTools({ featured: true, limit: 8 }),
     getArticles({ limit: 3 }),
     getPrompts({ limit: 3 }),
+    getWorks({ limit: 3 }),
   ])
 
   return (
@@ -125,6 +127,19 @@ export default async function HomePage() {
           ))}
         </div>
       </Container>
+
+      {works.docs.length > 0 && (
+        <div className="bg-white/50 py-14">
+          <Container>
+            <SectionHeader title="我做的东西" subtitle="自己动手做的网站和小项目，点进去能直接看效果" href="/works" />
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {works.docs.map((work) => (
+                <WorkCard key={work.id} work={work} />
+              ))}
+            </div>
+          </Container>
+        </div>
+      )}
 
       <Container className="pb-20">
         <div className="relative overflow-hidden rounded-[2rem] border border-primary-line bg-primary-soft px-6 py-10 sm:px-10">

@@ -43,6 +43,7 @@ export async function SiteHeader() {
             <NavLink href="/tools">AI 工具</NavLink>
             <NavLink href="/prompts">提示词</NavLink>
             <NavLink href="/articles">文章笔记</NavLink>
+            <NavLink href="/works">作品集</NavLink>
             <NavLink href="/about">关于</NavLink>
           </nav>
 
@@ -53,7 +54,7 @@ export async function SiteHeader() {
               rel="noreferrer noopener"
               aria-label="访问我的 GitHub 主页（新窗口打开）"
               title="GitHub"
-              className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-line bg-white text-body transition hover:border-primary hover:text-primary-ink"
+              className="hidden h-10 w-10 items-center justify-center rounded-full border-2 border-line bg-white text-body transition hover:border-primary hover:text-primary-ink lg:flex"
             >
               <svg
                 viewBox="0 0 24 24"

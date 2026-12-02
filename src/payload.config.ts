@@ -13,6 +13,7 @@ import { Tags } from './collections/Tags'
 import { Tools } from './collections/Tools'
 import { Articles } from './collections/Articles'
 import { Prompts } from './collections/Prompts'
+import { Works } from './collections/Works'
 import { Pages } from './collections/Pages'
 import { SiteSettings } from './globals/SiteSettings'
 
@@ -38,7 +39,7 @@ export default buildConfig({
   i18n: {
     supportedLanguages: { zh },
   },
-  collections: [Tools, Categories, Tags, Articles, Prompts, Pages, Media, Users],
+  collections: [Tools, Categories, Tags, Articles, Prompts, Works, Pages, Media, Users],
   globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || 'dev-secret',

@@ -72,6 +72,7 @@ export interface Config {
     tags: Tag;
     articles: Article;
     prompts: Prompt;
+    works: Work;
     pages: Page;
     media: Media;
     users: User;
@@ -87,6 +88,7 @@ export interface Config {
     tags: TagsSelect<false> | TagsSelect<true>;
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
     prompts: PromptsSelect<false> | PromptsSelect<true>;
+    works: WorksSelect<false> | WorksSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -293,6 +295,55 @@ export interface Prompt {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "works".
+ */
+export interface Work {
+  id: number;
+  name: string;
+  /**
+   * 只使用英文、数字和连字符，例如 chatgpt、ai-writing
+   */
+  slug: string;
+  /**
+   * 显示在作品名称下方，一两句话说明这个作品做了什么
+   */
+  tagline?: string | null;
+  /**
+   * 建议 16:10 横图，最小宽度 1200px；留空时前台显示渐变占位图。
+   */
+  cover?: (number | null) | Media;
+  /**
+   * 作品可访问的完整链接，例如 https://demo.example.com；前台按钮会新窗口打开。
+   */
+  url: string;
+  kind?: ('website' | 'miniprogram' | 'open-source' | 'design' | 'other') | null;
+  /**
+   * 按回车添加多个，例如 Next.js、Payload、Tailwind CSS
+   */
+  tech?: string[] | null;
+  /**
+   * 例如 2026
+   */
+  year?: string | null;
+  description?: string | null;
+  /**
+   * 可选，详情页会依次展示这些截图。
+   */
+  gallery?: (number | Media)[] | null;
+  featured?: boolean | null;
+  /**
+   * 数字越小越靠前
+   */
+  sort?: number | null;
+  status: 'draft' | 'published';
+  publishedAt?: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
  */
 export interface Page {
@@ -380,6 +431,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'prompts';
         value: number | Prompt;
+      } | null)
+    | ({
+        relationTo: 'works';
+        value: number | Work;
       } | null)
     | ({
         relationTo: 'pages';
@@ -515,6 +570,30 @@ export interface PromptsSelect<T extends boolean = true> {
   model?: T;
   tags?: T;
   exampleImage?: T;
+  sort?: T;
+  status?: T;
+  publishedAt?: T;
+  seoTitle?: T;
+  seoDescription?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "works_select".
+ */
+export interface WorksSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  tagline?: T;
+  cover?: T;
+  url?: T;
+  kind?: T;
+  tech?: T;
+  year?: T;
+  description?: T;
+  gallery?: T;
+  featured?: T;
   sort?: T;
   status?: T;
   publishedAt?: T;
@@ -671,6 +750,14 @@ export interface SiteSetting {
   icp?: string | null;
   policeRecord?: string | null;
   footerText?: string | null;
+  /**
+   * 留空则显示「作品集」
+   */
+  worksTitle?: string | null;
+  /**
+   * 显示在作品集页标题下方，介绍你做什么类型的作品。
+   */
+  worksIntro?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -690,6 +777,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   icp?: T;
   policeRecord?: T;
   footerText?: T;
+  worksTitle?: T;
+  worksIntro?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

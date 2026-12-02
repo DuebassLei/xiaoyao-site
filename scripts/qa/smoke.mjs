@@ -8,6 +8,8 @@ const routes = [
   '/articles/four-steps-to-clear-prompts',
   '/prompts',
   '/prompts/article-summary',
+  '/works',
+  '/works/xiaoyao-site',
   '/search?q=AI',
   '/about',
   '/privacy',

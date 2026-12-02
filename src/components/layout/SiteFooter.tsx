@@ -34,6 +34,7 @@ export async function SiteFooter() {
             <Link href="/tools" className="hover:text-primary-ink">AI 工具</Link>
             <Link href="/prompts" className="hover:text-primary-ink">提示词</Link>
             <Link href="/articles" className="hover:text-primary-ink">文章笔记</Link>
+            <Link href="/works" className="hover:text-primary-ink">作品集</Link>
             <Link href="/search" className="hover:text-primary-ink">搜索</Link>
           </div>
         </div>

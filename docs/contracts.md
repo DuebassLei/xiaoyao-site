@@ -63,9 +63,11 @@ articles       文章：title, slug, type(note/tutorial/guide), excerpt, cover,
                content(markdown), tags, featured, status, publishedAt, seo
 prompts        提示词：title, slug, description, prompt, model, tags,
                exampleImage, sort, status, publishedAt, seo
+works          作品：name, slug, tagline, cover, url, kind, tech, year,
+               description, gallery, featured, sort, status, publishedAt, seo
 pages          单页：title, slug, content(markdown), status, seo
 site-settings  全局：siteName, tagline, description, logo, contactEmail,
-               icp, policeRecord, footerText
+               icp, policeRecord, footerText, worksTitle, worksIntro
 ```
 
 所有公开内容必须带 `status`，前台只展示 `published`。
@@ -89,6 +91,8 @@ site-settings  全局：siteName, tagline, description, logo, contactEmail,
 /articles/[slug]          文章详情
 /prompts                  提示词列表
 /prompts/[slug]           提示词详情
+/works                    作品集列表
+/works/[slug]             作品集详情
 /search?q=                搜索
 /about                    关于
 /privacy                  隐私政策
@@ -114,13 +118,17 @@ getArticles({ q?, page?, limit?, featured?, tag? })
 getArticleBySlug(slug)
 getPrompts({ q?, page?, limit?, tag? })
 getPromptBySlug(slug)
+getWorks({ kind?, q?, page?, limit?, featured? })
+getWorkBySlug(slug)
+getRelatedWorks(excludeId, limit?)
+getAllWorkSlugs()
 getPageBySlug(slug)
 getAllToolSlugs()
 getAllArticleSlugs()
 getAllPromptSlugs()
 ```
 
-返回类型使用 `src/payload-types.ts` 中的 `Tool`、`Article`、`Prompt`、`Page`、`Category`、`Tag`、`SiteSetting`。
+返回类型使用 `src/payload-types.ts` 中的 `Tool`、`Article`、`Prompt`、`Work`、`Page`、`Category`、`Tag`、`SiteSetting`。
 
 ## 7. UI 契约
 
@@ -138,6 +146,7 @@ SiteHeader, SiteFooter, MobileMenu, NavLink
 ToolCard, ToolLogo
 ArticleCard
 PromptCard, CopyButton
+WorkCard, WorkCover
 Markdown
 StaticPage
 ```
@@ -194,6 +203,7 @@ npm run start
 ```text
 / /tools /tools/[slug] /articles /articles/[slug]
 /prompts /prompts/[slug] /search /about /privacy /disclaimer
+/works /works/[slug]
 /api/health /sitemap.xml /robots.txt /admin
 ```
 
