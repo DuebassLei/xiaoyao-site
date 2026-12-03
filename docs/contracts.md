@@ -63,7 +63,7 @@ tools          工具：name, slug, tagline, description, logo, website,
 articles       文章：title, slug, type(note/tutorial/guide), excerpt, cover,
                content(markdown), tags, featured, status, publishedAt, seo
 prompts        提示词：title, slug, description, prompt, model, tags,
-               exampleImage, sort, status, publishedAt, seo
+               exampleImage, exampleImageUrl, sort, status, publishedAt, seo
 pages          单页：title, slug, content(markdown), status, seo
 works          作品：name, slug, tagline, cover, url, kind, tech, year,
                description, gallery, featured, sort, status, publishedAt, seo

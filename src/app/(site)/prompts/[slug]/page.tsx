@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
 import { CopyButton } from '@/components/prompts/CopyButton'
+import { promptExampleImageUrl } from '@/components/prompts/PromptCard'
 import { Badge } from '@/components/ui/Badge'
 import { Container } from '@/components/ui/Container'
 import { getPromptBySlug } from '@/lib/data'
@@ -29,6 +30,9 @@ export default async function PromptDetailPage({ params }: PageProps) {
   const { slug } = await params
   const prompt = await getPrompt(slug)
   if (!prompt) notFound()
+
+  const exampleImage = prompt.exampleImage && typeof prompt.exampleImage === 'object' ? prompt.exampleImage : null
+  const exampleImageUrl = promptExampleImageUrl(prompt)
 
   return (
     <Container className="py-10 sm:py-14">
@@ -68,6 +72,19 @@ export default async function PromptDetailPage({ params }: PageProps) {
             {prompt.prompt}
           </pre>
         </section>
+
+        {exampleImageUrl && (
+          <div className="mt-6 overflow-hidden rounded-[2rem] border border-line bg-white shadow-card">
+            <img
+              src={exampleImageUrl}
+              alt={exampleImage?.alt || `${prompt.title} 示例图`}
+              width={1200}
+              height={800}
+              loading="lazy"
+              className="h-auto w-full object-cover"
+            />
+          </div>
+        )}
 
         <div className="mt-6 rounded-2xl bg-surface-soft px-5 py-4 text-xs leading-6 text-body">
           提示词为个人整理，效果会因模型版本和任务不同而变化。涉及他人作品、真实人物或版权内容时，请自行确认授权。

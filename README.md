@@ -239,6 +239,46 @@ docker compose cp backups/export-xxx.tar.gz web:/app/backups/
 docker compose exec web npm run data:import -- backups/export-xxx.tar.gz
 ```
 
+### 提示词批量导入
+
+适合让 AI 按固定格式整理提示词后一次性导入。把 JSON 放到 `data/imports/prompts.json`，然后执行：
+
+```bash
+npm run prompts:import                            # 默认读取 data/imports/prompts.json
+npm run prompts:import -- D:/path/prompts.json    # 或指定文件
+```
+
+顶层可以是数组，也可以是 `{ "prompts": [...] }`。字段示例：
+
+```json
+[
+  {
+    "title": "小红书种草文案",
+    "slug": "xiaohongshu-seeding-copy",
+    "description": "按产品卖点生成自然的种草文案",
+    "prompt": "你是一位……",
+    "model": ["general", "chatgpt"],
+    "tags": ["写作", "社媒"],
+    "status": "published",
+    "sort": 100,
+    "exampleImage": "https://cdn.example.com/prompts/xhs.png",
+    "seoTitle": "",
+    "seoDescription": ""
+  }
+]
+```
+
+- 必填 `title`、`slug`、`prompt`，按 `slug` 新增或更新，可重复执行
+- `slug` 只允许小写英文、数字、连字符
+- `model` 取值：`general / chatgpt / claude / gemini / deepseek / midjourney / video`
+- `tags` 填名称数组，不存在会自动创建
+- `exampleImage` 可填图片文件名、media ID 或 http/https 图片链接；也可以单独用 `exampleImageUrl`，外链优先展示
+- `status` 默认 `published`；发布时未填 `publishedAt` 会自动补当前时间
+- 规范外的字段会打印提醒，便于发现 AI 生成时的笔误
+- 详细说明见 [import-prompts.ts](scripts/data/import-prompts.ts) 顶部注释
+
+> 提示词新增了 `exampleImageUrl` 字段。本地开发会自动同步数据库结构；已有线上库在部署前需要先同步该字段（迁移），否则查询会报错。
+
 ## 个人备案合规注意
 
 本站按“只读内容站 + 单管理员后台”设计，前台没有：

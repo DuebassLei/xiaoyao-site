@@ -233,6 +233,15 @@ docker compose logs -f web
 
 如果改了 collections 字段，建议先在本地或测试环境验证，再上线。
 
+如果这次更新包含**新增数据库字段**（例如提示词的 `exampleImageUrl`），生产环境不会自动加列，需要先生成并执行迁移，否则查询会报错：
+
+```bash
+npx payload migrate:create    # 本地生成迁移文件，随代码一起提交
+docker compose stop web
+docker compose run --rm --no-deps web npm run migrate
+docker compose start web
+```
+
 ## 11. 回滚
 
 ```bash

@@ -296,6 +296,10 @@ export interface Prompt {
   tags?: (number | Tag)[] | null;
   exampleImage?: (number | null) | Media;
   /**
+   * 图片外链或 CDN 地址（http/https）。填写后优先展示该链接，留空则使用上传的示例图。
+   */
+  exampleImageUrl?: string | null;
+  /**
    * 数字越小越靠前
    */
   sort?: number | null;
@@ -749,6 +753,7 @@ export interface PromptsSelect<T extends boolean = true> {
   model?: T;
   tags?: T;
   exampleImage?: T;
+  exampleImageUrl?: T;
   sort?: T;
   status?: T;
   publishedAt?: T;

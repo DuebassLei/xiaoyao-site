@@ -14,6 +14,7 @@
     "migrate": "payload migrate",
     "data:export": "tsx scripts/data/export.ts",
     "data:import": "tsx scripts/data/import.ts",
+    "prompts:import": "tsx scripts/data/import-prompts.ts",
     "smoke": "node scripts/qa/smoke.mjs"
   },
   "dependencies": {
