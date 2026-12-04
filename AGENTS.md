@@ -71,6 +71,32 @@ npm run prompts:import   # 批量导入提示词（按 slug 幂等合并）
 - Docker 重启后 SQLite 数据和上传图片不能丢，改部署配置时注意挂载卷。
 - 移动端 390px 宽度下不得出现横向滚动；图片必须有 alt。
 
+## 7. Git 提交与推送环境注意
+
+本仓库有两种开发环境，推送方式不同，推送前先确认自己处于哪种环境。
+
+### 7.1 远程 SSH 开发环境（Trae 云端 Linux 工作区）
+
+- **只能用 SSH 推送**，HTTPS 会失败：环境中没有存储 GitHub 凭据，且 `GIT_ASKPASS` 指向一个不存在的 Windows 路径，HTTPS 会报 `could not read Username`。
+- 远程已切换为 SSH：`git remote set-url origin git@github.com:DuebassLei/xiaoyao-site.git`（已配置，勿改回 HTTPS）。
+- SSH 密钥在 `~/.ssh/id_ed25519`，公钥已添加到 GitHub（DuebassLei）。若推送报 `Permission denied (publickey)`，说明密钥失效，需让用户重新在 https://github.com/settings/keys 添加 `~/.ssh/id_ed25519.pub` 的内容。
+- 推送命令：`env -u GIT_ASKPASS git push origin master`（清掉坏的环境变量；改用 SSH 后一般不需要交互输入）。
+- 写 `~/.ssh` 属于沙箱限制路径，生成/修改密钥时需要跳出沙箱执行。
+- 提交身份未配置时会自动用 `Ubuntu <ubuntu@localhost.localdomain>`，建议首次提交前设置：
+  `git config --global user.name "DuebassLei"` / `git config --global user.email <GitHub 邮箱>`。
+
+### 7.2 本地开发环境（Windows / macOS）
+
+- 走 HTTPS 即可，凭据由 Trae 的 askpass 或系统凭证管理器提供，正常 `git push` 不需要额外配置。
+- 若远程是 SSH 地址（被云端改过），本地首次推送前改回：`git remote set-url origin https://github.com/DuebassLei/xiaoyao-site.git`。
+- 本地推送前先 `git pull --rebase`，避免云端环境已推送新提交导致冲突。
+
+### 7.3 通用规则
+
+- 推送目标分支是 `master`；只推用户明确要求提交的内容，不要顺手提交无关改动。
+- 提交信息遵循第 4 节第 7 条的前缀规范。
+- `.env`、`data/`、`public/media/` 永远不入库。
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
