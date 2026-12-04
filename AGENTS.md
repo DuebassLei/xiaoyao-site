@@ -26,7 +26,7 @@
 ## 3. 架构分层（必须遵守）
 
 ```text
-src/collections/**    内容模型（Articles/Prompts/Tools/Works/Pages/Categories/Tags/Media/Users/SiteSettings）
+src/collections/**    内容模型（Articles/Prompts/Tools/Works/Pages/Categories/Tags/Resources/ResourceCategories/Media/Users/SiteSettings）
 src/globals/**        全局配置
 src/lib/data/**       唯一的数据访问层 —— 页面只能从这里取数据，禁止在页面里直接调 payloadLocalAPI
 src/lib/payload.ts    Payload 实例

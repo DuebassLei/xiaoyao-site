@@ -11,6 +11,8 @@ import { isAdminOrEditor } from './collections/access'
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { Categories } from './collections/Categories'
+import { ResourceCategories } from './collections/ResourceCategories'
+import { Resources } from './collections/Resources'
 import { Tags } from './collections/Tags'
 import { Tools } from './collections/Tools'
 import { Articles } from './collections/Articles'
@@ -43,7 +45,20 @@ export default buildConfig({
   i18n: {
     supportedLanguages: { zh },
   },
-  collections: [Tools, Categories, Tags, Articles, Prompts, Works, Pages, StudioPosts, Media, Users],
+  collections: [
+    Tools,
+    Categories,
+    Tags,
+    Articles,
+    Prompts,
+    Works,
+    Pages,
+    StudioPosts,
+    Resources,
+    ResourceCategories,
+    Media,
+    Users,
+  ],
   globals: [SiteSettings, StudioSettings],
   plugins: [
     importExportPlugin({
@@ -55,6 +70,12 @@ export default buildConfig({
         { slug: 'tools', export: { disableJobsQueue: true }, import: { disableJobsQueue: true } },
         { slug: 'categories', export: { disableJobsQueue: true }, import: { disableJobsQueue: true } },
         { slug: 'tags', export: { disableJobsQueue: true }, import: { disableJobsQueue: true } },
+        { slug: 'resources', export: { disableJobsQueue: true }, import: { disableJobsQueue: true } },
+        {
+          slug: 'resource-categories',
+          export: { disableJobsQueue: true },
+          import: { disableJobsQueue: true },
+        },
         { slug: 'pages', export: { disableJobsQueue: true }, import: { disableJobsQueue: true } },
       ],
       // 插件默认只关闭 update，其余按 Payload 默认公开，导出文件里含草稿，必须收紧到管理员

@@ -1,19 +1,26 @@
 import type { MetadataRoute } from 'next'
 
-import { getAllArticleSlugs, getAllPromptSlugs, getAllToolSlugs, getAllWorkSlugs } from '@/lib/data'
+import {
+  getAllArticleSlugs,
+  getAllPromptSlugs,
+  getAllResourceSlugs,
+  getAllToolSlugs,
+  getAllWorkSlugs,
+} from '@/lib/data'
 
 export const dynamic = 'force-dynamic'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
-  const [tools, articles, prompts, works] = await Promise.all([
+  const [tools, articles, prompts, works, resources] = await Promise.all([
     getAllToolSlugs(),
     getAllArticleSlugs(),
     getAllPromptSlugs(),
     getAllWorkSlugs(),
+    getAllResourceSlugs(),
   ])
 
-  const staticRoutes = ['', '/tools', '/articles', '/prompts', '/works', '/about', '/privacy', '/disclaimer']
+  const staticRoutes = ['', '/tools', '/resources', '/articles', '/prompts', '/works', '/about', '/privacy', '/disclaimer']
 
   return [
     ...staticRoutes.map((path) => ({
@@ -45,6 +52,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: 'monthly' as const,
       priority: 0.7,
+    })),
+    ...resources.map((slug) => ({
+      url: `${base}/resources/${slug}`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
     })),
   ]
 }

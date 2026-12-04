@@ -69,6 +69,10 @@ prompts        提示词：title, slug, description, prompt, model, tags,
 pages          单页：title, slug, content(markdown), status, seo
 works          作品：name, slug, tagline, cover, url, kind, tech, year,
                description, gallery, featured, sort, status, publishedAt, seo
+resource-categories 资源分类：name, slug, icon, description,
+               parent(自关联，可空，最多两级), sort, status
+resources      资源：title, slug, url(仅 http/https), description,
+               category, logo, featured, sort, status, publishedAt, seo
 site-settings  全局：siteName, tagline, description, logo, contactEmail,
                icp, policeRecord, footerText, worksTitle, worksIntro,
                banners(首页轮播图，最多 3 张：image/title/link，
@@ -93,6 +97,8 @@ imports        导入文件：插件自动创建，staticDir=data/imports，仅�
 /                         首页
 /tools                    工具列表
 /tools/[slug]             工具详情
+/resources                资源导航（分类树 + 资源列表，支持 ?c=分类&q=搜索）
+/resources/[slug]         资源详情（外链按钮跳转第三方）
 /categories/[slug]        分类跳转 /tools?category=
 /articles                 文章列表
 /articles/[slug]          文章详情
@@ -129,6 +135,13 @@ getWorks({ kind?, q?, page?, limit?, featured? })
 getWorkBySlug(slug)
 getRelatedWorks(excludeId, limit?)
 getAllWorkSlugs()
+getResourceCategories()
+getResourceCategoryTree()
+getResources({ category?, q?, page?, limit?, featured? })
+getResourceBySlug(slug)
+getRelatedResources(categoryId, excludeId, limit?)
+getResourceNavGroups(limitPerCategory?)
+getAllResourceSlugs()
 getPageBySlug(slug)
 getAllToolSlugs()
 getAllArticleSlugs()
@@ -154,6 +167,7 @@ ToolCard, ToolLogo
 ArticleCard
 PromptCard, CopyButton
 WorkCard, WorkCover
+ResourceCard, ResourceTree, ResourcesMenu
 Markdown
 StaticPage
 ```
@@ -209,6 +223,7 @@ npm run start
 
 ```text
 / /tools /tools/[slug] /articles /articles/[slug]
+/resources /resources/[slug]
 /prompts /prompts/[slug] /search /about /privacy /disclaimer
 /works /works/[slug]
 /api/health /sitemap.xml /robots.txt /admin

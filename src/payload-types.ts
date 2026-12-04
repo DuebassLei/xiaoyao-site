@@ -75,6 +75,8 @@ export interface Config {
     works: Work;
     pages: Page;
     'studio-posts': StudioPost;
+    resources: Resource;
+    'resource-categories': ResourceCategory;
     media: Media;
     users: User;
     exports: Export;
@@ -95,6 +97,8 @@ export interface Config {
     works: WorksSelect<false> | WorksSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     'studio-posts': StudioPostsSelect<false> | StudioPostsSelect<true>;
+    resources: ResourcesSelect<false> | ResourcesSelect<true>;
+    'resource-categories': ResourceCategoriesSelect<false> | ResourceCategoriesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     exports: ExportsSelect<false> | ExportsSelect<true>;
@@ -447,6 +451,64 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resources".
+ */
+export interface Resource {
+  id: number;
+  title: string;
+  /**
+   * 只使用英文、数字和连字符，例如 chatgpt、ai-writing
+   */
+  slug: string;
+  /**
+   * 详情页的「前往访问」按钮会跳转到这个地址，只支持 http/https
+   */
+  url: string;
+  description?: string | null;
+  category: number | ResourceCategory;
+  logo?: (number | null) | Media;
+  featured?: boolean | null;
+  /**
+   * 数字越小越靠前
+   */
+  sort?: number | null;
+  status: 'draft' | 'published';
+  publishedAt?: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resource-categories".
+ */
+export interface ResourceCategory {
+  id: number;
+  name: string;
+  /**
+   * 只使用英文、数字和连字符，例如 chatgpt、ai-writing
+   */
+  slug: string;
+  /**
+   * 例如 🎬 🎵 🛠️
+   */
+  icon?: string | null;
+  description?: string | null;
+  /**
+   * 留空表示一级分类；二级分类请选择所属的一级分类（最多两级）
+   */
+  parent?: (number | null) | ResourceCategory;
+  /**
+   * 数字越小越靠前
+   */
+  sort?: number | null;
+  status: 'draft' | 'published';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "exports".
  */
 export interface Export {
@@ -668,6 +730,14 @@ export interface PayloadLockedDocument {
         value: number | StudioPost;
       } | null)
     | ({
+        relationTo: 'resources';
+        value: number | Resource;
+      } | null)
+    | ({
+        relationTo: 'resource-categories';
+        value: number | ResourceCategory;
+      } | null)
+    | ({
         relationTo: 'media';
         value: number | Media;
       } | null)
@@ -862,6 +932,41 @@ export interface StudioPostsSelect<T extends boolean = true> {
   brandSlogan?: T;
   bannerSpec?: T;
   owner?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resources_select".
+ */
+export interface ResourcesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  url?: T;
+  description?: T;
+  category?: T;
+  logo?: T;
+  featured?: T;
+  sort?: T;
+  status?: T;
+  publishedAt?: T;
+  seoTitle?: T;
+  seoDescription?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resource-categories_select".
+ */
+export interface ResourceCategoriesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  icon?: T;
+  description?: T;
+  parent?: T;
+  sort?: T;
+  status?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1211,6 +1316,8 @@ export interface TaskCreateCollectionExport {
       | 'works'
       | 'pages'
       | 'studio-posts'
+      | 'resources'
+      | 'resource-categories'
       | 'media'
       | 'users'
       | 'exports'

@@ -370,6 +370,222 @@ async function main() {
   }
   console.log(`已写入 ${allTools.length} 个工具`)
 
+  const resourceRootSeed = [
+    { slug: 'film', name: '影视', icon: '🎬', description: '电影、剧集相关的资料与正版观看平台', sort: 10 },
+    { slug: 'music', name: '音乐', icon: '🎵', description: '在线听歌、找歌与音乐学习', sort: 20 },
+    { slug: 'skills', name: '技能', icon: '🛠️', description: '编程、设计等实用技能学习资源', sort: 30 },
+    { slug: 'resource-tools', name: '工具', icon: '🧰', description: '日常高频使用的在线工具', sort: 40 },
+    { slug: 'learning', name: '学习', icon: '📚', description: '课程、文档与知识库', sort: 50 },
+  ]
+
+  const resourceCategoryIds: Record<string, number> = {}
+  for (const item of resourceRootSeed) {
+    resourceCategoryIds[item.slug] = await upsertDoc('resource-categories', item.slug, item)
+  }
+
+  const resourceChildSeed = [
+    { slug: 'film-review', name: '影评与资料', icon: '⭐', parent: resourceCategoryIds.film, sort: 10 },
+    { slug: 'film-watch', name: '正版观看', icon: '▶️', parent: resourceCategoryIds.film, sort: 20 },
+    { slug: 'music-listen', name: '在线听歌', icon: '🎧', parent: resourceCategoryIds.music, sort: 10 },
+    { slug: 'music-learn', name: '音乐学习', icon: '🎼', parent: resourceCategoryIds.music, sort: 20 },
+    { slug: 'skill-coding', name: '编程开发', icon: '💻', parent: resourceCategoryIds.skills, sort: 10 },
+    { slug: 'skill-design', name: '设计素材', icon: '🎨', parent: resourceCategoryIds.skills, sort: 20 },
+    { slug: 'tool-image', name: '图片处理', icon: '🖼️', parent: resourceCategoryIds['resource-tools'], sort: 10 },
+    { slug: 'tool-online', name: '在线工具', icon: '⚙️', parent: resourceCategoryIds['resource-tools'], sort: 20 },
+    { slug: 'learn-doc', name: '文档教程', icon: '📄', parent: resourceCategoryIds.learning, sort: 10 },
+    { slug: 'learn-course', name: '视频课程', icon: '🎓', parent: resourceCategoryIds.learning, sort: 20 },
+  ]
+
+  for (const item of resourceChildSeed) {
+    resourceCategoryIds[item.slug] = await upsertDoc('resource-categories', item.slug, item)
+  }
+  console.log(`已写入 ${resourceRootSeed.length + resourceChildSeed.length} 个资源分类`)
+
+  const resourceSeed = [
+    {
+      slug: 'douban-movie',
+      title: '豆瓣电影',
+      url: 'https://movie.douban.com',
+      description: '查电影评分、影评、剧照和演职员信息，找片前先看一眼评价。',
+      category: resourceCategoryIds['film-review'],
+      featured: true,
+      sort: 1,
+    },
+    {
+      slug: 'imdb',
+      title: 'IMDb',
+      url: 'https://www.imdb.com',
+      description: '全球影视资料库，查演员、剧集、评分和上映信息。',
+      category: resourceCategoryIds['film-review'],
+      sort: 2,
+    },
+    {
+      slug: 'bilibili-movie',
+      title: '哔哩哔哩',
+      url: 'https://www.bilibili.com',
+      description: '正版电影、纪录片、番剧和影视解说内容。',
+      category: resourceCategoryIds['film-watch'],
+      sort: 3,
+    },
+    {
+      slug: 'tencent-video',
+      title: '腾讯视频',
+      url: 'https://v.qq.com',
+      description: '正版影视剧、综艺和动漫在线观看。',
+      category: resourceCategoryIds['film-watch'],
+      sort: 4,
+    },
+    {
+      slug: 'netease-music',
+      title: '网易云音乐',
+      url: 'https://music.163.com',
+      description: '在线听歌、歌单推荐、歌词和乐评社区。',
+      category: resourceCategoryIds['music-listen'],
+      featured: true,
+      sort: 1,
+    },
+    {
+      slug: 'qq-music',
+      title: 'QQ 音乐',
+      url: 'https://y.qq.com',
+      description: '正版曲库，在线听歌和数字专辑。',
+      category: resourceCategoryIds['music-listen'],
+      sort: 2,
+    },
+    {
+      slug: 'musicca',
+      title: 'Musicca',
+      url: 'https://www.musicca.com',
+      description: '免费乐理练习、音阶与和弦工具，适合音乐入门。',
+      category: resourceCategoryIds['music-learn'],
+      sort: 3,
+    },
+    {
+      slug: 'musescore',
+      title: 'MuseScore',
+      url: 'https://musescore.com',
+      description: '乐谱分享与制谱社区，可以找谱、试听和下载。',
+      category: resourceCategoryIds['music-learn'],
+      sort: 4,
+    },
+    {
+      slug: 'mdn',
+      title: 'MDN Web Docs',
+      url: 'https://developer.mozilla.org',
+      description: '前端与 Web 技术的权威文档，查 API 和语法都靠它。',
+      category: resourceCategoryIds['skill-coding'],
+      featured: true,
+      sort: 1,
+    },
+    {
+      slug: 'runoob',
+      title: '菜鸟教程',
+      url: 'https://www.runoob.com',
+      description: '中文编程入门教程，覆盖常见语言和基础语法。',
+      category: resourceCategoryIds['skill-coding'],
+      sort: 2,
+    },
+    {
+      slug: 'freecodecamp',
+      title: 'freeCodeCamp',
+      url: 'https://www.freecodecamp.org',
+      description: '免费编程课程与练习项目，适合边做边学。',
+      category: resourceCategoryIds['skill-coding'],
+      sort: 3,
+    },
+    {
+      slug: 'photopea',
+      title: 'Photopea',
+      url: 'https://www.photopea.com',
+      description: '浏览器里的在线 PS，打开 PSD 也不用装软件。',
+      category: resourceCategoryIds['skill-design'],
+      featured: true,
+      sort: 1,
+    },
+    {
+      slug: 'unsplash',
+      title: 'Unsplash',
+      url: 'https://unsplash.com',
+      description: '免费可商用的高清图片素材，适合做封面和配图。',
+      category: resourceCategoryIds['skill-design'],
+      sort: 2,
+    },
+    {
+      slug: 'tinypng',
+      title: 'TinyPNG',
+      url: 'https://tinypng.com',
+      description: '在线压缩 PNG / JPG / WebP 图片，几乎不损画质。',
+      category: resourceCategoryIds['tool-image'],
+      featured: true,
+      sort: 1,
+    },
+    {
+      slug: 'removebg',
+      title: 'remove.bg',
+      url: 'https://www.remove.bg',
+      description: '一键去除图片背景，做头像和商品图很省事。',
+      category: resourceCategoryIds['tool-image'],
+      sort: 2,
+    },
+    {
+      slug: 'notion',
+      title: 'Notion',
+      url: 'https://www.notion.so',
+      description: '笔记、文档、数据库和知识库，一站式整理信息。',
+      category: resourceCategoryIds['tool-online'],
+      sort: 3,
+    },
+    {
+      slug: 'canva',
+      title: 'Canva 可画',
+      url: 'https://www.canva.com',
+      description: '在线做海报、封面和演示文稿，模板丰富。',
+      category: resourceCategoryIds['tool-online'],
+      sort: 4,
+    },
+    {
+      slug: 'wikipedia',
+      title: '维基百科',
+      url: 'https://zh.wikipedia.org',
+      description: '开放的在线百科全书，查概念和背景资料很方便。',
+      category: resourceCategoryIds['learn-doc'],
+      sort: 1,
+    },
+    {
+      slug: 'zhihu',
+      title: '知乎',
+      url: 'https://www.zhihu.com',
+      description: '中文问答与经验分享社区，适合查经验类问题。',
+      category: resourceCategoryIds['learn-doc'],
+      sort: 2,
+    },
+    {
+      slug: 'icourse163',
+      title: '中国大学 MOOC',
+      url: 'https://www.icourse163.org',
+      description: '国内高校课程的在线学习平台，很多课程免费。',
+      category: resourceCategoryIds['learn-course'],
+      sort: 1,
+    },
+    {
+      slug: 'coursera',
+      title: 'Coursera',
+      url: 'https://www.coursera.org',
+      description: '海外高校与企业的在线课程，部分课程可免费旁听。',
+      category: resourceCategoryIds['learn-course'],
+      sort: 2,
+    },
+  ]
+
+  for (const item of resourceSeed) {
+    await upsertDoc('resources', item.slug, {
+      ...item,
+      status: 'published',
+      publishedAt: new Date().toISOString(),
+    })
+  }
+  console.log(`已写入 ${resourceSeed.length} 条资源`)
+
   const articleSeed = [
     {
       slug: 'how-i-choose-ai-tools',
