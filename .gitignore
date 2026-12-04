@@ -11,6 +11,7 @@ public/media/*
 next-env.d.ts
 *.tsbuildinfo
 .workbuddy
+.impeccable/
 backups
 data/exports
 data/imports
