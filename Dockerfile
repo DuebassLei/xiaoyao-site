@@ -1,10 +1,14 @@
-FROM node:24-bookworm-slim AS deps
+# 基础镜像锁定到具体补丁版本，避免浮动 tag 每次解析出不同镜像。
+# 升级 Node 时只改这一处（也可 --build-arg NODE_IMAGE=... 临时覆盖）。
+ARG NODE_IMAGE=node:24.23.0-bookworm-slim
+
+FROM ${NODE_IMAGE} AS deps
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 
-FROM node:24-bookworm-slim AS builder
+FROM ${NODE_IMAGE} AS builder
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
@@ -12,13 +16,13 @@ COPY . .
 RUN npm run build
 
 # 生产依赖单独装一份（不含 devDependencies），runner 只带运行时真正需要的包
-FROM node:24-bookworm-slim AS prod-deps
+FROM ${NODE_IMAGE} AS prod-deps
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund
 
-FROM node:24-bookworm-slim AS runner
+FROM ${NODE_IMAGE} AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
