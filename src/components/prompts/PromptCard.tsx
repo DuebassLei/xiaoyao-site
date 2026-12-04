@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { Prompt } from '@/payload-types'
 import { modelLabels } from '@/lib/format'
 import { Badge } from '../ui/Badge'
+import { ExampleImage } from './ExampleImage'
 
 export function promptExampleImageUrl(prompt: Prompt): string | null {
   const external = prompt.exampleImageUrl?.trim()
@@ -23,12 +24,9 @@ export function PromptCard({ prompt }: { prompt: Prompt }) {
     >
       {imageUrl && (
         <div className="mb-4 aspect-[16/10] overflow-hidden rounded-2xl bg-surface-soft">
-          <img
+          <ExampleImage
             src={imageUrl}
             alt={image?.alt || `${prompt.title} 示例图`}
-            width={480}
-            height={300}
-            loading="lazy"
             className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
           />
         </div>

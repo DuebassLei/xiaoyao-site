@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
 import { CopyButton } from '@/components/prompts/CopyButton'
+import { ExampleImage } from '@/components/prompts/ExampleImage'
 import { promptExampleImageUrl } from '@/components/prompts/PromptCard'
 import { Badge } from '@/components/ui/Badge'
 import { Container } from '@/components/ui/Container'
@@ -67,7 +68,7 @@ export default async function PromptDetailPage({ params }: PageProps) {
           <pre
             tabIndex={0}
             aria-label="提示词正文"
-            className="overflow-x-auto whitespace-pre-wrap break-words bg-ink p-6 text-sm leading-7 text-[#f8fafc]"
+            className="overflow-x-auto whitespace-pre-wrap break-words bg-[#1e293b] p-6 text-sm leading-7 text-[#f8fafc]"
           >
             {prompt.prompt}
           </pre>
@@ -75,12 +76,10 @@ export default async function PromptDetailPage({ params }: PageProps) {
 
         {exampleImageUrl && (
           <div className="mt-6 overflow-hidden rounded-[2rem] border border-line bg-white shadow-card">
-            <img
+            <ExampleImage
               src={exampleImageUrl}
               alt={exampleImage?.alt || `${prompt.title} 示例图`}
-              width={1200}
-              height={800}
-              loading="lazy"
+              fallbackHref={exampleImageUrl}
               className="h-auto w-full object-cover"
             />
           </div>

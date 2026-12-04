@@ -58,7 +58,7 @@ export const Prompts: CollectionConfig = {
       name: 'exampleImageUrl',
       type: 'text',
       label: '示例图链接',
-      admin: { description: '图片外链或 CDN 地址（http/https）。填写后优先展示该链接，留空则使用上传的示例图。' },
+      admin: { description: '图片直链（http/https，建议以 .jpg / .png / .webp 结尾），填写页面地址会无法预览。加载失败时前台会显示「在新窗口打开原图」兜底。' },
     },
     sortField,
     statusField,
