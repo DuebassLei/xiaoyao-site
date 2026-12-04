@@ -1,6 +1,7 @@
 services:
   web:
     build: .
+    image: xiaoyao-site:latest
     restart: unless-stopped
     env_file:
       - .env

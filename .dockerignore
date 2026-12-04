@@ -8,3 +8,8 @@ public/media
 .env
 *.log
 agent-session.jsonl
+.impeccable
+.workbuddy
+backups
+docs
+.schema-diff.mjs

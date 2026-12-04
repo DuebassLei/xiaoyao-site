@@ -465,3 +465,66 @@ npm run build
 - [ ] 公网写入返回 403
 - [ ] 已做第一次数据库和图片备份
 - [ ] 隐私政策、免责声明、关于页可访问
+
+## 17. 小主机资源优化（2G 内存 / 50G 磁盘）
+
+### 17.1 镜像体积
+
+Dockerfile 采用四阶段构建，运行镜像**只带生产依赖**（`npm ci --omit=dev`），
+Tailwind、@types 等 devDependencies 不进最终镜像（约省 25MB；
+TypeScript 是 Payload 的 peerDependency，两种方式都必需带上）。
+
+对 50G 磁盘来说，**真正的空间大头不是单个镜像（约 1GB），而是每次重建遗留的
+悬空镜像和构建缓存**——按 17.2 定期清理比缩小镜像本身更有效。
+
+查看当前镜像体积：
+
+```bash
+docker images xiaoyao-site
+```
+
+### 17.2 每次更新后的磁盘清理
+
+重建镜像会留下旧的无标签（dangling）镜像，50G 磁盘要定期清：
+
+```bash
+# 删除悬空镜像（不影响正在运行的容器）
+docker image prune -f
+
+# 清理构建缓存（下次 build 会变慢，偶尔执行即可）
+docker builder prune -f
+
+# 查看磁盘占用分布
+docker system df
+```
+
+### 17.3 2G 内主机上构建：先加 swap
+
+在 2G 内存的服务器上直接 `docker compose build`，`next build` 阶段内存峰值较高，
+可能被 OOM killer 杀掉（表现为 build 卡住后突然退出、`Killed` 字样）。先加 2G swap：
+
+```bash
+sudo fallocate -l 2G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+free -h   # 确认 Swap 一栏生效
+```
+
+swap 放在普通云盘上速度较慢，但只影响构建速度，不影响线上运行性能。
+若主机有独立数据盘，把 `/swapfile` 放到数据盘上更好。
+
+### 17.4 运行时内存参考
+
+正常运行占用大致为：web（Node + Payload + SQLite）约 400~600MB，Caddy 约 30~50MB，
+2G 内存足够。SQLite 已配置 WAL + busyTimeout，低流量个人站不会成为瓶颈。
+
+如需防止内存异常增长拖垮主机，可在 `docker-compose.yml` 的 `web` 服务加软限制：
+
+```yaml
+    mem_limit: 1g
+```
+
+> `mem_limit` 是 compose v2 支持的简写形式；加了限制后 Node 进程超限时容器会重启，
+> 建议配合 `restart: unless-stopped` 使用（当前已配置）。
