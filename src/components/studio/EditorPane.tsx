@@ -2,7 +2,7 @@
 
 // 创作编辑器：Markdown textarea + 工具栏（选区格式化 / 插入卡片 / 图片插入）。
 // 格式化逻辑来自排版引擎的 editor-format（与源站一致的 Markdown 产物）。
-import { useRef, type ChangeEvent, type ClipboardEvent, type DragEvent, type KeyboardEvent, type RefObject } from 'react'
+import { useRef, type ChangeEvent, type ClipboardEvent, type DragEvent, type KeyboardEvent, type MouseEvent, type RefObject } from 'react'
 
 import { emphasisFormats, insertFormats, formatSelection } from '@/lib/studio/engine'
 
@@ -10,14 +10,31 @@ type EditorPaneProps = {
   value: string
   onChange: (value: string) => void
   textareaRef: RefObject<HTMLTextAreaElement | null>
+  /** 记录最后一次光标位置：工具栏按钮会让 textarea 失焦，插入时回退到这里 */
+  selectionRef: { current: { start: number; end: number } | null }
   onInsertFiles: (files: File[]) => Promise<void>
   onOpenSvgDialog: () => void
   onInsertGallery: () => void
   onInsertVideo: () => void
 }
 
-export function EditorPane({ value, onChange, textareaRef, onInsertFiles, onOpenSvgDialog, onInsertGallery, onInsertVideo }: EditorPaneProps) {
+export function EditorPane({ value, onChange, textareaRef, selectionRef, onInsertFiles, onOpenSvgDialog, onInsertGallery, onInsertVideo }: EditorPaneProps) {
   const imageInputRef = useRef<HTMLInputElement>(null)
+
+  const syncSelection = () => {
+    const el = textareaRef.current
+    if (el) selectionRef.current = { start: el.selectionStart, end: el.selectionEnd }
+  }
+
+  const readCursor = () => {
+    const el = textareaRef.current
+    if (!el) return 0
+    if (document.activeElement === el) return el.selectionStart
+    return selectionRef.current?.start ?? el.selectionStart
+  }
+
+  /** 工具栏按下时不让 textarea 失焦，保证实时光标可用（下拉框除外） */
+  const keepEditorFocus = (event: MouseEvent<HTMLButtonElement>) => event.preventDefault()
 
   /** 应用格式化并恢复光标 */
   const applyFormat = (id: string) => {
@@ -90,6 +107,7 @@ export function EditorPane({ value, onChange, textareaRef, onInsertFiles, onOpen
             key={item.id}
             type="button"
             title={item.label}
+            onMouseDown={keepEditorFocus}
             onClick={() => applyFormat(item.id)}
             className="h-7 min-w-7 rounded-md border border-line px-1.5 text-xs font-bold text-body hover:border-primary hover:text-primary"
           >
@@ -100,36 +118,32 @@ export function EditorPane({ value, onChange, textareaRef, onInsertFiles, onOpen
         <SelectButton label="H" title="标题" options={[
           { label: 'H1 大标题', value: '# ' }, { label: 'H2 章节标题', value: '## ' }, { label: 'H3 小节标题', value: '### ' },
         ]} onPick={prefix => {
-          const el = textareaRef.current
-          if (!el) return
-          const start = value.lastIndexOf('\n', Math.max(el.selectionStart - 1, 0)) + 1
+          const start = value.lastIndexOf('\n', Math.max(readCursor() - 1, 0)) + 1
           replaceSelectionAt(start, start, prefix)
         }} />
         <SelectButton label="列表" title="列表" options={[
           { label: '无序列表', value: '- ' }, { label: '有序列表', value: '1. ' }, { label: '任务清单', value: '- [ ] ' },
         ]} onPick={prefix => {
-          const el = textareaRef.current
-          if (!el) return
-          const start = value.lastIndexOf('\n', Math.max(el.selectionStart - 1, 0)) + 1
+          const start = value.lastIndexOf('\n', Math.max(readCursor() - 1, 0)) + 1
           replaceSelectionAt(start, start, prefix)
         }} />
-        <button type="button" title="链接" onClick={() => replaceSelection('[链接文字](<链接地址>)')}
+        <button type="button" title="链接" onMouseDown={keepEditorFocus} onClick={() => replaceSelection('[链接文字](<链接地址>)')}
           className="tool-btn">链</button>
         <ToolbarSep />
         {insertFormats[0].items.map(([id, label]) => (
-          <button key={id} type="button" title={label} onClick={() => applyFormat(id)} className="tool-btn">{label}</button>
+          <button key={id} type="button" title={label} onMouseDown={keepEditorFocus} onClick={() => applyFormat(id)} className="tool-btn">{label}</button>
         ))}
         <ToolbarSep />
         {insertFormats[1].items.map(([id, label]) => (
-          <button key={id} type="button" title={label} onClick={() => applyFormat(id)} className="tool-btn">{label}</button>
+          <button key={id} type="button" title={label} onMouseDown={keepEditorFocus} onClick={() => applyFormat(id)} className="tool-btn">{label}</button>
         ))}
         <ToolbarSep />
-        <button type="button" title="图片与图注" onClick={pickFiles} className="tool-btn">图片</button>
-        <button type="button" title="长图卡" onClick={() => applyFormat('long')} className="tool-btn">长图</button>
-        <button type="button" title="横滑图集" onClick={onInsertGallery} className="tool-btn">图集</button>
-        <button type="button" title="视频装裱卡" onClick={onInsertVideo} className="tool-btn">视频</button>
-        <button type="button" title="分隔线" onClick={() => applyFormat('rule')} className="tool-btn">—</button>
-        <button type="button" title="SVG 动画卡（8 种）" onClick={onOpenSvgDialog}
+        <button type="button" title="图片与图注" onMouseDown={keepEditorFocus} onClick={pickFiles} className="tool-btn">图片</button>
+        <button type="button" title="长图卡" onMouseDown={keepEditorFocus} onClick={() => applyFormat('long')} className="tool-btn">长图</button>
+        <button type="button" title="横滑图集" onMouseDown={keepEditorFocus} onClick={onInsertGallery} className="tool-btn">图集</button>
+        <button type="button" title="视频装裱卡" onMouseDown={keepEditorFocus} onClick={onInsertVideo} className="tool-btn">视频</button>
+        <button type="button" title="分隔线" onMouseDown={keepEditorFocus} onClick={() => applyFormat('rule')} className="tool-btn">—</button>
+        <button type="button" title="SVG 动画卡（8 种）" onMouseDown={keepEditorFocus} onClick={onOpenSvgDialog}
           className="tool-btn border-primary/60 bg-primary-soft font-bold text-primary-ink hover:border-primary">动画卡</button>
         <input
           ref={imageInputRef}
@@ -148,6 +162,9 @@ export function EditorPane({ value, onChange, textareaRef, onInsertFiles, onOpen
         ref={textareaRef}
         value={value}
         onChange={event => onChange(event.target.value)}
+        onSelect={syncSelection}
+        onClick={syncSelection}
+        onKeyUp={syncSelection}
         onPaste={onPaste}
         onDrop={onDrop}
         onKeyDown={onKeyDown}

@@ -19,6 +19,13 @@ import { checkBannerSpec, plainText, renderFragment } from '@/lib/studio/engine'
 
 type LoginState = { open: boolean; email: string; password: string; error: string; busy: boolean }
 
+type ConfirmRequest = {
+  title: string
+  message: string
+  confirmLabel: string
+  onConfirm: () => void | Promise<void>
+}
+
 export function StudioWorkbench() {
   const [user, setUser] = useState<StudioUser | null>(null)
   const [imageBed, setImageBed] = useState('local')
@@ -30,8 +37,11 @@ export function StudioWorkbench() {
   const [report, setReport] = useState<string[] | null>(null)
   const [toast, setToast] = useState('')
   const [loginState, setLoginState] = useState<LoginState>({ open: false, email: '', password: '', error: '', busy: false })
+  const [confirmState, setConfirmState] = useState<ConfirmRequest | null>(null)
   const [debouncedInput, setDebouncedInput] = useState<{ markdown: string; prefs: StudioPrefs; images?: Record<string, string> } | null>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  // 编辑器失去焦点后浏览器可能重置 selection，记下最后一次光标位置供工具栏插入使用
+  const selectionRef = useRef<{ start: number; end: number } | null>(null)
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const currentIdRef = useRef<string | null>(null)
   currentIdRef.current = current?.id ?? null
@@ -40,6 +50,16 @@ export function StudioWorkbench() {
     setToast(message)
     setTimeout(() => setToast(prev => (prev === message ? '' : prev)), 2200)
   }, [])
+
+  // 确认弹窗：Esc 关闭
+  useEffect(() => {
+    if (!confirmState) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setConfirmState(null)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [confirmState])
 
   // 初始化：登录态 + 草稿列表
   useEffect(() => {
@@ -139,18 +159,25 @@ export function StudioWorkbench() {
     if (target) setCurrent(target)
   }
 
-  const removeDraft = async (id: string) => {
+  const removeDraft = (id: string) => {
     const draft = drafts.find(item => item.id === id)
     if (!draft) return
-    if (!window.confirm(`删除「${draft.title || '未命名草稿'}」？该操作不可恢复。`)) return
-    if (draft.cloudId) {
-      await fetch(`/api/studio-posts/${draft.cloudId}`, { method: 'DELETE', credentials: 'include' })
-    } else {
-      await deleteDraft(id)
-    }
-    const rest = drafts.filter(item => item.id !== id)
-    setDrafts(rest)
-    if (current?.id === id) setCurrent(rest[0] ?? null)
+    setConfirmState({
+      title: '删除草稿',
+      message: `「${draft.title || '未命名草稿'}」删除后不可恢复。`,
+      confirmLabel: '删除',
+      onConfirm: async () => {
+        if (draft.cloudId) {
+          await fetch(`/api/studio-posts/${draft.cloudId}`, { method: 'DELETE', credentials: 'include' })
+        } else {
+          await deleteDraft(id)
+        }
+        const rest = drafts.filter(item => item.id !== id)
+        setDrafts(rest)
+        if (current?.id === id) setCurrent(rest[0] ?? null)
+        showToast('已删除草稿')
+      },
+    })
   }
 
   /** 本地草稿上传到云端：先把内嵌的 img: 占位图片上传到图床，替换成真实 URL 再推送 */
@@ -191,12 +218,19 @@ export function StudioWorkbench() {
     }
   }
 
+  /** 读取插入位置：textarea 聚焦时取实时选区，失焦时回退到最后记录的光标 */
+  const readSelection = (markdown: string) => {
+    const el = textareaRef.current
+    if (el && document.activeElement === el) return { start: el.selectionStart, end: el.selectionEnd }
+    const saved = selectionRef.current
+    if (!saved) return { start: markdown.length, end: markdown.length }
+    return { start: Math.min(saved.start, markdown.length), end: Math.min(saved.end, markdown.length) }
+  }
+
   /** 图片插入：登录走图床，未登录本地压缩后存占位符（编辑器里不出现大段 base64） */
   const insertFiles = async (files: File[]) => {
-    const el = textareaRef.current
     const markdown = current?.markdown ?? ''
-    const base = el ? el.selectionStart : markdown.length
-    const end = el ? el.selectionEnd : markdown.length
+    const { start: base, end } = readSelection(markdown)
     const inserted: string[] = []
     const addedImages: Record<string, string> = {}
     for (const file of files) {
@@ -218,23 +252,23 @@ export function StudioWorkbench() {
     if (inserted.length) {
       const text = markdown.slice(0, base) + inserted.join('\n\n') + '\n\n' + markdown.slice(end)
       updateCurrent({ markdown: text, images: { ...(current?.images ?? {}), ...addedImages } })
+      const pos = base + inserted.join('\n\n').length + 2
+      selectionRef.current = { start: pos, end: pos }
       requestAnimationFrame(() => {
         textareaRef.current?.focus()
-        const pos = base + inserted.join('\n\n').length + 2
         textareaRef.current?.setSelectionRange(pos, pos)
       })
     }
   }
 
   const insertAtCursor = (text: string) => {
-    const el = textareaRef.current
     const markdown = current?.markdown ?? ''
-    const base = el ? el.selectionStart : markdown.length
-    const end = el ? el.selectionEnd : markdown.length
+    const { start: base, end } = readSelection(markdown)
     updateCurrent({ markdown: markdown.slice(0, base) + text + markdown.slice(end) })
+    const pos = base + text.length
+    selectionRef.current = { start: pos, end: pos }
     requestAnimationFrame(() => {
       textareaRef.current?.focus()
-      const pos = base + text.length
       textareaRef.current?.setSelectionRange(pos, pos)
     })
   }
@@ -301,6 +335,29 @@ export function StudioWorkbench() {
     }
   }
 
+  const saveNow = async () => {
+    if (!current) return
+    if (saveTimer.current) {
+      clearTimeout(saveTimer.current)
+      saveTimer.current = null
+    }
+    await persistDraft(current)
+    showToast('已保存')
+  }
+
+  const clearContent = () => {
+    if (!current) return
+    setConfirmState({
+      title: '清空正文',
+      message: '正文内容和内嵌图片都会被清空，该操作不可恢复。',
+      confirmLabel: '清空',
+      onConfirm: () => {
+        updateCurrent({ markdown: '', images: {} })
+        showToast('已清空正文')
+      },
+    })
+  }
+
   const handleLogout = async () => {
     await logoutRequest()
     setUser(null)
@@ -314,31 +371,54 @@ export function StudioWorkbench() {
   return (
     <div className="mx-auto flex h-[calc(100vh-4rem)] w-full max-w-[100rem] flex-col px-3 sm:px-5">
       {/* 顶栏 */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-line py-2.5">
-        <button type="button" onClick={() => setShowDrafts(value => !value)}
-          className="tool-btn" title="草稿列表">草稿 {drafts.length}</button>
+      <div className="flex flex-wrap items-center gap-2 border-b border-line py-2">
+        <button
+          type="button"
+          onClick={() => setShowDrafts(value => !value)}
+          aria-pressed={showDrafts}
+          title={showDrafts ? '收起草稿列表' : '展开草稿列表'}
+          className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2 text-xs font-bold transition ${
+            showDrafts
+              ? 'border-primary/60 bg-primary-soft text-primary-ink'
+              : 'border-line bg-white text-body hover:border-primary hover:text-primary'
+          }`}
+        >
+          <Icon d={ICONS.panel} />
+          草稿 {drafts.length}
+        </button>
         <input
           type="text"
           value={current?.title ?? ''}
           onChange={event => updateCurrent({ title: event.target.value })}
           placeholder="文章标题"
-          className="h-8 min-w-0 flex-[2] rounded-lg border border-line bg-white px-3 text-sm font-bold outline-none focus:border-primary sm:flex-none sm:w-64"
+          className="h-8 min-w-0 flex-[2] rounded-lg border border-line bg-white px-3 text-sm font-bold outline-none transition focus:border-primary sm:flex-none sm:w-64"
         />
         <span className="flex-1" />
-        <button type="button" onClick={handleCopyRich}
-          className="h-8 rounded-lg bg-primary px-3 text-xs font-bold text-on-primary transition hover:bg-primary-deep">复制全文到公众号</button>
-        <button type="button" onClick={handleCopyMarkdown} className="tool-btn">复制 MD</button>
-        <button type="button" onClick={handleDownloadHtml} className="tool-btn">下载 HTML</button>
-        <button type="button" onClick={runCheck} className="tool-btn">自查</button>
-        <button type="button" onClick={() => setShowStyle(value => !value)} className="tool-btn">排版设置</button>
-        {user ? (
-          <span className="flex items-center gap-1.5">
-            <span className="max-w-28 truncate text-xs text-muted" title={user.email}>{imageBed === 'local' ? '云端 · 本地图库' : `云端 · ${imageBed}`}</span>
-            <button type="button" onClick={() => void handleLogout()} className="tool-btn">退出</button>
-          </span>
-        ) : (
-          <button type="button" onClick={() => setLoginState(prev => ({ ...prev, open: true }))} className="tool-btn">登录</button>
-        )}
+        <div className="flex w-full flex-wrap items-center justify-end gap-1.5 sm:w-auto sm:flex-nowrap">
+          <button type="button" onClick={() => void saveNow()} title="保存草稿" className={barBtn}>
+            <Icon d={ICONS.save} />
+            保存
+          </button>
+          <button type="button" onClick={clearContent} title="清空正文" className={barDangerBtn}>
+            <Icon d={ICONS.trash} />
+            清空
+          </button>
+          <span className="mx-0.5 h-4 w-px bg-line" aria-hidden="true" />
+          <button type="button" onClick={handleCopyMarkdown} title="复制 Markdown" aria-label="复制 Markdown" className={barIconBtn}>
+            <Icon d={ICONS.code} />
+          </button>
+          <button type="button" onClick={handleDownloadHtml} title="下载 HTML" aria-label="下载 HTML" className={barIconBtn}>
+            <Icon d={ICONS.download} />
+          </button>
+          <button type="button" onClick={runCheck} title="发布自查" aria-label="发布自查" className={barIconBtn}>
+            <Icon d={ICONS.checklist} />
+          </button>
+          <span className="mx-0.5 h-4 w-px bg-line" aria-hidden="true" />
+          <button type="button" onClick={handleCopyRich} title="复制全文到公众号" className={barPrimaryBtn}>
+            <Icon d={ICONS.copy} />
+            复制全文
+          </button>
+        </div>
       </div>
 
       {/* 主体三栏 */}
@@ -347,7 +427,18 @@ export function StudioWorkbench() {
           <aside className="hidden w-52 shrink-0 flex-col overflow-hidden rounded-2xl border border-line bg-white md:flex">
             <div className="flex items-center justify-between border-b border-line px-3 py-2">
               <span className="text-xs font-extrabold text-muted">{user ? '云端草稿' : '本地草稿'}</span>
-              <button type="button" onClick={newDraft} className="text-xs font-bold text-primary hover:text-primary-deep">+ 新建</button>
+              <div className="flex items-center gap-1">
+                <button type="button" onClick={newDraft} className="rounded-md px-1 py-0.5 text-xs font-bold text-primary transition hover:bg-primary-soft hover:text-primary-deep">+ 新建</button>
+                <button
+                  type="button"
+                  onClick={() => setShowDrafts(false)}
+                  title="收起草稿列表"
+                  aria-label="收起草稿列表"
+                  className="flex h-6 w-6 items-center justify-center rounded-md text-muted transition hover:bg-surface-soft hover:text-ink"
+                >
+                  <Icon d={ICONS.chevronLeft} className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-1.5">
               {drafts.length === 0 && <p className="px-2 py-4 text-xs text-muted">还没有草稿，点「+ 新建」开始。</p>}
@@ -370,10 +461,24 @@ export function StudioWorkbench() {
                 </div>
               ))}
             </div>
-            {!user && (
-              <p className="border-t border-line px-3 py-2 text-[11px] leading-4 text-muted">
-                未登录：草稿与图片保存在本机浏览器。登录后可存云端并使用图床。
-              </p>
+            {user ? (
+              <div className="flex items-center justify-between gap-2 border-t border-line px-3 py-2">
+                <span className="min-w-0 truncate text-[11px] text-muted" title={user.email}>
+                  {imageBed === 'local' ? '云端 · 本地图库' : `云端 · ${imageBed}`}
+                </span>
+                <button type="button" onClick={() => void handleLogout()} className="shrink-0 text-[11px] font-bold text-muted transition hover:text-ink">退出</button>
+              </div>
+            ) : (
+              <div className="border-t border-line px-3 py-2">
+                <p className="text-[11px] leading-4 text-muted">未登录：草稿与图片保存在本机浏览器。</p>
+                <button
+                  type="button"
+                  onClick={() => setLoginState(prev => ({ ...prev, open: true }))}
+                  className="mt-1.5 w-full rounded-md border border-line bg-white py-1 text-[11px] font-bold text-primary-ink transition hover:border-primary"
+                >
+                  登录，启用云端保存
+                </button>
+              </div>
             )}
           </aside>
         )}
@@ -384,6 +489,7 @@ export function StudioWorkbench() {
               value={current.markdown}
               onChange={markdown => updateCurrent({ markdown })}
               textareaRef={textareaRef}
+              selectionRef={selectionRef}
               onInsertFiles={insertFiles}
               onOpenSvgDialog={() => setSvgOpen(true)}
               onInsertGallery={insertGallery}
@@ -401,7 +507,12 @@ export function StudioWorkbench() {
         )}
 
         <div className="flex min-w-0 flex-[1.2] flex-col overflow-hidden rounded-2xl border border-line bg-white">
-          <PreviewPane html={rendered.html} stats={rendered.stats} />
+          <PreviewPane
+            html={rendered.html}
+            stats={rendered.stats}
+            styleOpen={showStyle}
+            onToggleStyle={() => setShowStyle(value => !value)}
+          />
         </div>
       </div>
 
@@ -443,6 +554,65 @@ export function StudioWorkbench() {
               className="mt-3 h-9 w-full rounded-lg bg-primary font-bold text-on-primary transition hover:bg-primary-deep disabled:opacity-50">
               {loginState.busy ? '登录中…' : '登录'}
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* 二次确认弹窗（替代原生 confirm） */}
+      {confirmState && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/40 p-4"
+          onClick={() => setConfirmState(null)}
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="studio-confirm-title"
+            aria-describedby="studio-confirm-desc"
+            className="w-full max-w-md rounded-2xl border border-line bg-white p-5 shadow-card"
+            onClick={event => event.stopPropagation()}
+          >
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.8}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-[18px] w-[18px]"
+                  aria-hidden="true"
+                >
+                  <path d="M10.3 3.9 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+                  <path d="M12 9v4M12 17h.01" />
+                </svg>
+              </span>
+              <div className="min-w-0">
+                <h2 id="studio-confirm-title" className="text-base font-extrabold">{confirmState.title}</h2>
+                <p id="studio-confirm-desc" className="mt-1 text-sm leading-6 text-body">{confirmState.message}</p>
+              </div>
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmState(null)}
+                className="inline-flex h-9 items-center rounded-lg border border-line bg-white px-4 text-sm font-semibold text-body transition hover:border-primary hover:text-primary"
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const run = confirmState.onConfirm
+                  setConfirmState(null)
+                  void run()
+                }}
+                className="inline-flex h-9 items-center rounded-lg bg-red-600 px-4 text-sm font-bold text-white transition hover:bg-red-700"
+              >
+                {confirmState.confirmLabel}
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -509,6 +679,40 @@ function draftToCloud(draft: StudioDraft) {
     brandSlogan: draft.prefs.brandSlogan || null,
     bannerSpec: draft.prefs.bannerSpec,
   }
+}
+
+// 顶栏按钮样式与图标（图标统一 24 视图、1.8 描边）
+const barBtn = 'inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-white px-2.5 text-xs font-semibold text-body transition hover:border-primary hover:text-primary'
+const barIconBtn = 'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-white text-body transition hover:border-primary hover:text-primary'
+const barDangerBtn = 'inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-white px-2.5 text-xs font-semibold text-body transition hover:border-red-300 hover:text-red-600 dark:hover:border-red-400/60 dark:hover:text-red-400'
+const barPrimaryBtn = 'inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-3 text-xs font-bold text-on-primary transition hover:bg-primary-deep'
+
+const ICONS = {
+  panel: 'M4 5h16v14H4zM9 5v14',
+  save: 'M5 4h11l3 3v13H5zM8 4v5h8M8 20v-6h8v6',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6',
+  copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
+  code: 'M9 7l-5 5 5 5M15 7l5 5-5 5',
+  download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
+  checklist: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12l1.6 1.6L14 10M9 17h6',
+  chevronLeft: 'M14 6l-6 6 6 6',
+} as const
+
+function Icon({ d, className = 'h-4 w-4' }: { d: string; className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d={d} />
+    </svg>
+  )
 }
 
 function escapeHtml(text: string) {
