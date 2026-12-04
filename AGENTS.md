@@ -77,6 +77,34 @@ npm run prompts:import   # 批量导入提示词（按 slug 幂等合并）
 
 ### 7.1 远程 SSH 开发环境（Trae 云端 Linux 工作区）
 
+#### 7.1.1 远程环境搭建与预览（2026-12 验证过的完整流程）
+
+远程云端机器是干净的 Ubuntu 24.04，**没有预装 Node.js**，首次搭建按以下步骤：
+
+1. 安装 Node.js 24（项目要求 >= 24.22.3；沙箱只允许写 `~/.local/lib`、`~/.local/share` 等目录，不要装到 `~/.local/opt`）：
+
+   ```bash
+   curl -fsSL -o /tmp/node.tar.gz https://nodejs.org/dist/latest-v24.x/node-v24.23.0-linux-x64.tar.gz
+   mkdir -p ~/.local/lib && tar -xzf /tmp/node.tar.gz -C ~/.local/lib
+   mv ~/.local/lib/node-v24.23.0-linux-x64 ~/.local/lib/node24
+   export PATH=~/.local/lib/node24/bin:$PATH
+   ```
+
+   注意用 `.tar.gz` 包，沙箱内的 `xz` 缺 `XZ_5.4` 库版本，`.tar.xz` 解压会失败。每次新开 Shell PATH 不保留，需重新 export。
+
+2. 安装依赖：`npm ci --no-audit --no-fund`（npm 会警告 install-scripts 被跳过，但 sharp/esbuild 实际可用，`node -e "require('sharp')"` 验证即可）。
+3. **必须先创建 `data/` 目录**（`mkdir -p data`）：SQLite 库文件是 `file:./data/payload.db`，目录不存在时 libsql 报 `ConnectionFailed(...: 14)`，页面返回 500。
+4. 启动开发服务器（绑定 0.0.0.0 便于端口转发）：
+
+   ```bash
+   export PATH=~/.local/lib/node24/bin:$PATH && npm run dev -- -H 0.0.0.0 -p 3000
+   ```
+
+5. 预览方式：Trae 云端工作区用 IDE 的「端口（Ports）」面板转发 3000 端口，点击即可在本地浏览器访问；验证 `/about`、`/`、`/admin` 均应返回 200。
+6. 远程库是全新 SQLite，站内无内容；需要示例数据和管理员账号跑 `npm run seed`（凭据取自 `.env` 的 ADMIN_EMAIL/ADMIN_PASSWORD）。
+
+#### 7.1.2 Git 推送
+
 - **只能用 SSH 推送**，HTTPS 会失败：环境中没有存储 GitHub 凭据，且 `GIT_ASKPASS` 指向一个不存在的 Windows 路径，HTTPS 会报 `could not read Username`。
 - 远程已切换为 SSH：`git remote set-url origin git@github.com:DuebassLei/xiaoyao-site.git`（已配置，勿改回 HTTPS）。
 - SSH 密钥在 `~/.ssh/id_ed25519`，公钥已添加到 GitHub（DuebassLei）。若推送报 `Permission denied (publickey)`，说明密钥失效，需让用户重新在 https://github.com/settings/keys 添加 `~/.ssh/id_ed25519.pub` 的内容。
