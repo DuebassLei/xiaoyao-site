@@ -61,14 +61,18 @@ tools          工具：name, slug, tagline, description, logo, website,
                category, tags, pricing, platforms, region, featured, sort,
                status, publishedAt, seoTitle, seoDescription
 articles       文章：title, slug, type(note/tutorial/guide), excerpt, cover,
-               content(markdown), tags, featured, status, publishedAt, seo
+               externalUrl(公众号原文链接，可选), content(markdown，填了
+               externalUrl 时可不填，二者至少其一), tags, featured, status,
+               publishedAt, seo
 prompts        提示词：title, slug, description, prompt, model, tags,
                exampleImage, exampleImageUrl, sort, status, publishedAt, seo
 pages          单页：title, slug, content(markdown), status, seo
 works          作品：name, slug, tagline, cover, url, kind, tech, year,
                description, gallery, featured, sort, status, publishedAt, seo
 site-settings  全局：siteName, tagline, description, logo, contactEmail,
-               icp, policeRecord, footerText, worksTitle, worksIntro
+               icp, policeRecord, footerText, worksTitle, worksIntro,
+               banners(首页轮播图，最多 3 张：image/title/link，
+               未配置时首页显示默认推广卡片)
 exports        导出文件：插件自动创建，staticDir=data/exports，仅管理员可读
 imports        导入文件：插件自动创建，staticDir=data/imports，仅管理员可读
 ```

@@ -62,6 +62,7 @@ npm run migrate          # 数据库迁移（线上部署前必须先跑）
 npm run data:export      # 整站数据导出
 npm run data:import      # 整站数据导入
 npm run prompts:import   # 批量导入提示词（按 slug 幂等合并）
+npm run db:sync          # 开发库 schema 同步（改集合字段后、未跑 migrate 时用）
 ```
 
 ## 6. 质量门禁与部署注意
@@ -124,6 +125,90 @@ npm run prompts:import   # 批量导入提示词（按 slug 幂等合并）
 - 推送目标分支是 `master`；只推用户明确要求提交的内容，不要顺手提交无关改动。
 - 提交信息遵循第 4 节第 7 条的前缀规范。
 - `.env`、`data/`、`public/media/` 永远不入库。
+
+## 8. 公众号文章同步 Runbook（2026-12 已验证，直接照做，不要重新试探）
+
+文章笔记支持混合模式：`articles.externalUrl` 填公众号链接时，前台卡片直接跳转微信原文（卡片角标「公众号原文 ↗」），`content` 可留空；两者至少填其一（后台有校验）。纯外链文章的站内详情页显示「首发于公众号」引导页。
+
+### 8.1 抓取文章元信息（已验证可用的请求方式）
+
+公众号没有文章 API（个人订阅号无权限），按以下方式抓单篇页面：
+
+```bash
+curl -sL "<公众号文章URL>" \
+  -A "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.49" \
+  -o wechat.html
+```
+
+- 用上面的 iPhone + MicroMessenger UA 可以拿到完整 HTML（约 4MB）；内置网页抓取工具（WebFetch 等）会被微信拦截返回空内容，不要用。
+- 从 HTML 提取元信息（PowerShell 正则）：
+  - 标题：`<meta property="og:title" content="..."`
+  - 摘要：`<meta property="og:description" content="..."`
+  - 封面：`<meta property="og:image" content="...">`（mmbiz.qpic.cn 域名）
+  - 发布时间：`var createTime = 'YYYY-MM-DD HH:mm'`（+08:00）
+  - 公众号名称：`var nickname = htmlDecode("...")`
+- 提取完立即删除 `wechat.html`，不要留在仓库里。
+
+### 8.2 封面图入库 + 创建文章（Local API 一次性脚本）
+
+用 `npx tsx <临时脚本>` 运行（参考已跑通的写法），要点：
+
+```ts
+import 'dotenv/config'
+const res = await fetch(coverUrl, { headers: { Referer: 'https://mp.weixin.qq.com/' } }) // mmbiz 图需要带 Referer
+const data = Buffer.from(await res.arrayBuffer())
+
+const payload = await getPayload({ config }) // import '../src/payload.config'
+const media = await payload.create({
+  collection: 'media', overrideAccess: true,
+  data: { alt: '<标题>', caption: '来自公众号「小钥AI」' },
+  file: { data, mimetype: 'image/jpeg', name: 'wx-<slug>.jpg', size: data.length },
+})
+await payload.create({
+  collection: 'articles', overrideAccess: true,
+  data: {
+    title, slug: 'wx-<语义化slug>', type: 'guide', // 按内容选 note/tutorial/guide
+    excerpt, cover: media.id,
+    externalUrl: '<公众号文章URL>', // content 留空，走外链卡片模式
+    status: 'published',
+    publishedAt: new Date('<createTime +08:00>').toISOString(),
+  },
+})
+process.exit(0)
+```
+
+- slug 建议加 `wx-` 前缀避免和站内文章冲突。
+- 脚本用完即删；dev server 运行中时并行写 SQLite 是安全的（WAL + busyTimeout 15s）。
+
+### 8.3 改集合字段后的 SQLite schema 同步（重要坑）
+
+本地开发库（`data/payload.db`）`push: false` 时不自动同步表结构，改了集合字段后页面会 500（`no such column: xxx`）。处理顺序：
+
+1. 先跑 `npm run db:sync`（切 development 让 drizzle push，幂等补表补列）。
+2. **已知 bug**：给已有表加新列时，drizzle-kit 的表重建 SQL 会在 `INSERT INTO __new_articles(...) SELECT ..., "新列", ... FROM articles` 里引用老表尚不存在的列而失败。绕过：先手动补列再重跑同步：
+   ```bash
+   npx tsx -e "import('dotenv/config').then(async()=>{const {createClient}=await import('@libsql/client');const db=createClient({url:process.env.DATABASE_URI});await db.execute('ALTER TABLE articles ADD COLUMN external_url text');console.log('ok')})"
+   ```
+   （新列按实际字段名替换；text 类型对可选字段足够。）
+3. 同步过程中如报 `index xxx already exists`，是重建流程重复建索引的瞬态错误——**先查最终表结构**（`PRAGMA table_info(<table>)`），列和表都齐了就不用管；数据不会丢。
+4. 改完模型必须 `npm run generate:types`（payload-types.ts 是生成文件，见第 3 节；手工补丁只应急用，之后要重新生成核对）。
+
+### 8.4 dev server 注意
+
+- `next dev` 检测到已有实例（同目录）会拒绝启动并报 `Another next dev server is already running`，先 `netstat -ano | findstr ":3000"` 找 PID 再决定复用还是 `taskkill /PID <pid> /F`。
+- 判断服务器是否存活用 `curl -s -o NUL -w "%{http_code}" http://localhost:3000 --max-time 60`，注意 PowerShell 里 curl 的退出码 23/28 不影响读取 HTTP 状态码输出。
+
+### 8.5 全量拉取公众号历史文章（2026-12 已验证，PC 微信 + Fiddler）
+
+列表接口 `profile_ext?action=getmsg` 强校验微信客户端会话（外部直连返回"请在微信客户端打开链接"，搜狗微信搜索已封锁），必须先抓包：
+
+1. Fiddler Classic 开启 HTTPS 解密（Decrypt HTTPS traffic + 装证书），PC 微信里打开公众号主页并滑动列表，抓 `profile_ext?action=getmsg&...&key=...&uin=...` 请求（QuickExec 输 `?getmsg` 高亮）。
+2. 会话三件套必须**配对**：`pass_ticket` + `appmsg_token` + `wap_sid2` 必须来自同一次请求的 Cookie，混用不同会话的参数会报 `ret=-3 no session`。PC 微信每次进入会话 cookie 都会刷新，取最新一条请求的。
+3. 请求头要带 PC 微信 UA（`WindowsWechat ... XWEB`）和 Cookie（wxuin/appmsg_token/pass_ticket/wap_sid2），Referer 用 `https://mp.weixin.qq.com/s/index.html?data_version=...`。
+4. `general_msg_list` 的 JSON 结构是 `{"list":[...]}`（不是裸数组）。
+5. `key` 有效期约 20-30 分钟：**先只翻列表**（每页 10 条，offset += 10，can_msg_continue=1 继续），列表拉完再逐篇抓详情——**详情页不需要 key**，任何时候都能抓。
+6. 翻页工具：`node scripts/data/wx-list.mjs "<完整 getmsg URL>" [输出目录] [Cookie头]`；逐篇详情：`node scripts/data/wx-fetch.mjs <URL...> [输出目录]`。
+7. 列表里同一篇文章可能出现两条（群发卡片标题 + 文章真实标题），0 字正文的是跳转卡片/视频号动态，属正常现象。
 
 <!-- BEGIN:nextjs-agent-rules -->
 

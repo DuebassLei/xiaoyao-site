@@ -16,10 +16,13 @@ export function ArticleCard({ article }: { article: Article }) {
   const type = article.type || 'note'
   const theme = coverThemes[type as keyof typeof coverThemes] || coverThemes.note
   const label = articleTypeLabels[type] ?? '笔记'
+  const external = Boolean(article.externalUrl)
+  const href = external ? (article.externalUrl as string) : `/articles/${article.slug}`
 
   return (
     <Link
-      href={`/articles/${article.slug}`}
+      href={href}
+      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       className="group flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-card-hover"
     >
       <div className={`relative h-32 overflow-hidden sm:h-40 ${theme.surface}`}>
@@ -52,7 +55,16 @@ export function ArticleCard({ article }: { article: Article }) {
         {article.excerpt && <p className="mt-2 line-clamp-2 text-xs leading-5 text-body">{article.excerpt}</p>}
         <div className="mt-auto flex items-center justify-between pt-4 text-xs text-muted">
           <span>{formatDate(article.publishedAt || article.createdAt)}</span>
-          <span className="font-semibold text-primary-ink transition group-hover:translate-x-0.5">阅读 →</span>
+          {external ? (
+            <span className="inline-flex items-center gap-1 font-semibold text-primary-ink">
+              公众号原文
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                <path d="M7 17 17 7M9 7h8v8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+          ) : (
+            <span className="font-semibold text-primary-ink transition group-hover:translate-x-0.5">阅读 →</span>
+          )}
         </div>
       </div>
     </Link>

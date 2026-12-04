@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
 import { Markdown } from '@/components/Markdown'
+import { buttonClass } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Container } from '@/components/ui/Container'
 import { mediaUrl, getArticleBySlug } from '@/lib/data'
@@ -70,9 +71,23 @@ export default async function ArticleDetailPage({ params }: PageProps) {
           />
         )}
 
-        <div className="mt-8 rounded-[2rem] border border-line bg-white p-6 shadow-card sm:p-9">
-          <Markdown content={article.content} />
-        </div>
+        {article.content ? (
+          <div className="mt-8 rounded-[2rem] border border-line bg-white p-6 shadow-card sm:p-9">
+            <Markdown content={article.content} />
+          </div>
+        ) : article.externalUrl ? (
+          <div className="mt-8 rounded-[2rem] border border-line bg-white p-8 text-center shadow-card">
+            <p className="text-sm leading-6 text-body">这篇文章首发于公众号，全文在微信里阅读。</p>
+            <a
+              href={article.externalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${buttonClass('primary')} mt-4`}
+            >
+              阅读公众号原文 ↗
+            </a>
+          </div>
+        ) : null}
 
         {article.tags && article.tags.length > 0 && (
           <div className="mt-6 flex flex-wrap gap-2">

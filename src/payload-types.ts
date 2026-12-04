@@ -273,7 +273,14 @@ export interface Article {
   type?: ('note' | 'tutorial' | 'guide') | null;
   excerpt?: string | null;
   cover?: (number | null) | Media;
-  content: string;
+  /**
+   * 填写公众号文章地址（mp.weixin.qq.com 开头）后，文章笔记列表会直接跳转公众号原文，站内正文可留空；站内全文文章则留空此字段。
+   */
+  externalUrl?: string | null;
+  /**
+   * 站内全文文章填写此栏；纯公众号外链文章可留空。
+   */
+  content?: string | null;
   tags?: (number | Tag)[] | null;
   featured?: boolean | null;
   status: 'draft' | 'published';
@@ -768,6 +775,7 @@ export interface ArticlesSelect<T extends boolean = true> {
   type?: T;
   excerpt?: T;
   cover?: T;
+  externalUrl?: T;
   content?: T;
   tags?: T;
   featured?: T;
@@ -1081,6 +1089,23 @@ export interface SiteSetting {
   policeRecord?: string | null;
   footerText?: string | null;
   /**
+   * 显示在首页右侧的横向轮播图，建议上传 1200×420 左右的横向图片（约 21:9）。未配置时前台显示默认的三张推广卡片。
+   */
+  banners?:
+    | {
+        image: number | Media;
+        /**
+         * 无障碍描述，留空则使用图片自带说明。
+         */
+        title?: string | null;
+        /**
+         * 点击轮播图跳转的地址，例如 /tools 或完整网址；留空则不可点击。
+         */
+        link?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * 留空则显示「作品集」
    */
   worksTitle?: string | null;
@@ -1130,6 +1155,14 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   icp?: T;
   policeRecord?: T;
   footerText?: T;
+  banners?:
+    | T
+    | {
+        image?: T;
+        title?: T;
+        link?: T;
+        id?: T;
+      };
   worksTitle?: T;
   worksIntro?: T;
   updatedAt?: T;

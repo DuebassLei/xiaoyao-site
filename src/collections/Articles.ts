@@ -34,11 +34,34 @@ export const Articles: CollectionConfig = {
     { name: 'excerpt', type: 'textarea', label: '摘要', maxLength: 300 },
     { name: 'cover', type: 'upload', relationTo: 'media', label: '封面' },
     {
+      name: 'externalUrl',
+      type: 'text',
+      label: '公众号原文链接',
+      admin: {
+        description:
+          '填写公众号文章地址（mp.weixin.qq.com 开头）后，文章笔记列表会直接跳转公众号原文，站内正文可留空；站内全文文章则留空此字段。',
+      },
+      validate: (value: unknown) => {
+        if (!value) return true
+        if (typeof value !== 'string') return '链接格式不正确'
+        try {
+          const url = new URL(value)
+          return ['http:', 'https:'].includes(url.protocol) || '请填写 http(s) 开头的完整链接'
+        } catch {
+          return '请填写完整链接，例如 https://mp.weixin.qq.com/s/xxx'
+        }
+      },
+    },
+    {
       name: 'content',
       type: 'textarea',
       label: '正文（Markdown）',
-      required: true,
-      admin: { rows: 24 },
+      admin: { rows: 24, description: '站内全文文章填写此栏；纯公众号外链文章可留空。' },
+      validate: (value: unknown, { data }: { data?: Record<string, unknown> }) => {
+        if (value) return true
+        if (data?.externalUrl) return true
+        return '站内正文与公众号原文链接至少填一个'
+      },
     },
     {
       name: 'tags',
