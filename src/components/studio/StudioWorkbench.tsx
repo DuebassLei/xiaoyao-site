@@ -8,6 +8,7 @@ import { EditorPane } from './EditorPane'
 import { PreviewPane } from './PreviewPane'
 import { StylePanel } from './StylePanel'
 import { SvgCardDialog } from './SvgCardDialog'
+import { WechatDialog } from './WechatDialog'
 import { copyText, copyRichText } from '@/lib/studio/clipboard'
 import {
   createDraft, deleteDraft, getDraft, listDrafts, putDraft,
@@ -34,6 +35,7 @@ export function StudioWorkbench() {
   const [showDrafts, setShowDrafts] = useState(true)
   const [showStyle, setShowStyle] = useState(true)
   const [svgOpen, setSvgOpen] = useState(false)
+  const [wxOpen, setWxOpen] = useState(false)
   const [report, setReport] = useState<string[] | null>(null)
   const [toast, setToast] = useState('')
   const [loginState, setLoginState] = useState<LoginState>({ open: false, email: '', password: '', error: '', busy: false })
@@ -414,6 +416,15 @@ export function StudioWorkbench() {
             <Icon d={ICONS.checklist} />
           </button>
           <span className="mx-0.5 h-4 w-px bg-line" aria-hidden="true" />
+          <button
+            type="button"
+            onClick={() => setWxOpen(true)}
+            title="推送到公众号草稿箱"
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 text-xs font-semibold text-body transition hover:border-primary hover:text-primary"
+          >
+            <Icon d={ICONS.send} className="h-3.5 w-3.5" />
+            推送微信
+          </button>
           <button type="button" onClick={handleCopyRich} title="复制全文到公众号" className={barPrimaryBtn}>
             <Icon d={ICONS.copy} />
             复制全文
@@ -421,8 +432,8 @@ export function StudioWorkbench() {
         </div>
       </div>
 
-      {/* 主体三栏 */}
-      <div className="flex min-h-0 flex-1 gap-3 py-3">
+      {/* 主体三栏：移动端上下堆叠（编辑区占大头），桌面端左右分栏 */}
+      <div className="flex min-h-0 flex-1 flex-col gap-3 py-3 lg:flex-row">
         {showDrafts && (
           <aside className="hidden w-52 shrink-0 flex-col overflow-hidden rounded-2xl border border-line bg-white md:flex">
             <div className="flex items-center justify-between border-b border-line px-3 py-2">
@@ -483,7 +494,7 @@ export function StudioWorkbench() {
           </aside>
         )}
 
-        <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-line bg-white">
+        <div className="flex min-h-0 min-w-0 flex-[1.6] flex-col overflow-hidden rounded-2xl border border-line bg-white lg:flex-1">
           {current ? (
             <EditorPane
               value={current.markdown}
@@ -506,7 +517,7 @@ export function StudioWorkbench() {
           </aside>
         )}
 
-        <div className="flex min-w-0 flex-[1.2] flex-col overflow-hidden rounded-2xl border border-line bg-white">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-line bg-white lg:flex-[1.2]">
           <PreviewPane
             html={rendered.html}
             stats={rendered.stats}
@@ -534,6 +545,16 @@ export function StudioWorkbench() {
       )}
 
       <SvgCardDialog open={svgOpen} prefs={current?.prefs ?? null} onClose={() => setSvgOpen(false)} onInsert={insertAtCursor} />
+      <WechatDialog
+        open={wxOpen}
+        onClose={() => setWxOpen(false)}
+        defaultTitle={current?.title || '未命名草稿'}
+        getHtml={() =>
+          current
+            ? renderFragment(resolveImagePlaceholders(current.markdown, current.images), prefsToRenderOptions(current.prefs)).html
+            : ''
+        }
+      />
 
       {/* 登录对话框 */}
       {loginState.open && (
@@ -696,6 +717,7 @@ const ICONS = {
   download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
   checklist: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12l1.6 1.6L14 10M9 17h6',
   chevronLeft: 'M14 6l-6 6 6 6',
+  send: 'M21 3L3 10.5l7 3 3 7L21 3zM10 13.5L21 3',
 } as const
 
 function Icon({ d, className = 'h-4 w-4' }: { d: string; className?: string }) {
