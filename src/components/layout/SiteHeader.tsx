@@ -5,6 +5,7 @@ import { Container } from '../ui/Container'
 import { MobileMenu } from './MobileMenu'
 import { NavLink } from './NavLink'
 import { ThemeToggle } from './ThemeToggle'
+import { UserMenu } from './UserMenu'
 import { WeChatQrButton } from './WeChatQrButton'
 
 function safeHttpUrl(value?: string | null) {
@@ -75,6 +76,8 @@ export async function SiteHeader() {
           )}
 
           <ThemeToggle />
+
+          <UserMenu />
 
           <MobileMenu />
         </div>
