@@ -27,8 +27,7 @@ import 'dotenv/config'
 import fs from 'fs/promises'
 import path from 'path'
 
-// 与 seed / data:import 一致：development 模式下空库也能自动建表
-Object.assign(process.env, { NODE_ENV: 'development' })
+// schema 由 src/migrations 管理，不再强改 NODE_ENV；库为空时先跑 npm run migrate
 
 const { getPayload } = await import('payload')
 const { default: config } = await import('../../src/payload.config')

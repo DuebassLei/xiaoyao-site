@@ -43,7 +43,7 @@ scripts/qa/**         冒烟测试
 
 1. **数据访问**：前台页面取数一律通过 `src/lib/data` 的函数（`getTools`、`getArticleBySlug` 等，完整列表见 `docs/contracts.md` 第 6 节），返回类型用 `src/payload-types.ts`。
 2. **权限模型**（`src/collections/access.ts`）：除明确公开的集合（如 `media`）外，内容集合默认仅管理员可访问；写操作仅 `admin`/`editor`。新增集合必须显式声明 access，不得默认放开。
-3. **新增/修改集合字段后**：先跑 `npm run generate:types`，线上部署前必须先跑 `npm run migrate` 同步数据库结构，否则会数据不匹配。
+3. **schema 变更只走 migrations（push 已全局关闭）**：改集合字段 → `npm run migrate:create <名字>` → 审查 SQL → `npm run migrate` → `npm run generate:types`。禁止用 drizzle push 补结构，它在 SQLite 上不幂等（详见 8.3）。
 4. **UI 风格**：冷白画布 + 蓝色主色（设计令牌见 `docs/contracts.md` 第 7 节），圆角 16~24px、移动端优先、正文对比度满足 WCAG AA。通用组件放 `src/components/ui/**`，不要重复造轮子。
 5. **路由**：新增页面需同步更新 `docs/contracts.md` 第 5 节的路由契约、`src/app/sitemap.ts`，并确认 `/robots.txt` 正常。
 6. **合规红线**：前台禁止任何写操作入口和交互功能；Footer 的 ICP/公安备案号从 `site-settings` 读取，不要硬编码。
@@ -58,11 +58,15 @@ npm run seed             # 幂等填充示例数据（合并前必须跑通）
 npm run start            # 启动（合并前必须通过）
 npm run smoke            # 冒烟测试
 npm run generate:types   # 改集合后重新生成类型
-npm run migrate          # 数据库迁移（线上部署前必须先跑）
+npm run migrate          # 执行待应用的迁移（容器启动时自动跑）
+npm run migrate:create   # 改集合字段后生成迁移文件，需人工审查 SQL
+npm run migrate:status   # 查看迁移执行状态（Name / Batch / Ran）
+npm run migrate:baseline # 老库接入 migrations 时打基线标记（一次性，谨慎）
+npm run db:align         # 对比库与最新 snapshot，补齐缺列/缺索引（加 --fix 执行）
 npm run data:export      # 整站数据导出
 npm run data:import      # 整站数据导入
 npm run prompts:import   # 批量导入提示词（按 slug 幂等合并）
-npm run db:sync          # 开发库 schema 同步（改集合字段后、未跑 migrate 时用）
+npm run db:sync          # 等价于 npm run migrate（保留旧名供部署脚本调用）
 ```
 
 ## 6. 质量门禁与部署注意
@@ -180,18 +184,19 @@ process.exit(0)
 - slug 建议加 `wx-` 前缀避免和站内文章冲突。
 - 脚本用完即删；dev server 运行中时并行写 SQLite 是安全的（WAL + busyTimeout 15s）。
 
-### 8.3 改集合字段后的 SQLite schema 同步（重要坑）
+### 8.3 schema 变更只走 migrations（push 已关闭）
 
-本地开发库（`data/payload.db`）`push: false` 时不自动同步表结构，改了集合字段后页面会 500（`no such column: xxx`）。处理顺序：
+`src/payload.config.ts` 里 `push: false`，本地和生产都用 `src/migrations` 管理表结构。改集合字段的完整顺序：
 
-1. 先跑 `npm run db:sync`（切 development 让 drizzle push，幂等补表补列）。
-2. **已知 bug**：给已有表加新列时，drizzle-kit 的表重建 SQL 会在 `INSERT INTO __new_articles(...) SELECT ..., "新列", ... FROM articles` 里引用老表尚不存在的列而失败。绕过：先手动补列再重跑同步：
-   ```bash
-   npx tsx -e "import('dotenv/config').then(async()=>{const {createClient}=await import('@libsql/client');const db=createClient({url:process.env.DATABASE_URI});await db.execute('ALTER TABLE articles ADD COLUMN external_url text');console.log('ok')})"
-   ```
-   （新列按实际字段名替换；text 类型对可选字段足够。）
-3. 同步过程中如报 `index xxx already exists`，是重建流程重复建索引的瞬态错误——**先查最终表结构**（`PRAGMA table_info(<table>)`），列和表都齐了就不用管；数据不会丢。
-4. 改完模型必须 `npm run generate:types`（payload-types.ts 是生成文件，见第 3 节；手工补丁只应急用，之后要重新生成核对）。
+1. 改 `src/collections/**` 的字段定义。
+2. `npm run migrate:create <语义化名字>`（如 `add-article-source-url`），生成 `src/migrations/<时间戳>_<名字>.ts`。
+3. **人工审查生成的 SQL**：SQLite 加列应产出 `ALTER TABLE ... ADD COLUMN`；若出现 `CREATE TABLE __new_*` 重建表，说明改动过重（改类型 / 删列 / 改约束），先确认数据迁移策略再往下走。
+4. `npm run migrate` 应用；`npm run migrate:status` 确认 batch 递增。
+5. `npm run generate:types` 更新 `payload-types.ts`。
+
+不要再用 `npm run db:sync` 补结构——它现在等价于 `npm run migrate`。drizzle push 在 SQLite 上靠「重建表」实现变更，列和索引重建都不幂等，是生产库卡在 `no such column` / `index already exists` 的根因。
+
+全新空库：`npm run migrate` 会按 `initial` 迁移一次建全所有表，不需要 seed 帮忙建表。
 
 ### 8.4 dev server 注意
 

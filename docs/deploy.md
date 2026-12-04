@@ -172,7 +172,7 @@ docker compose start web
 >
 > 如果 seed 中途失败：它是按 slug upsert 的，**幂等安全**，直接按上面的命令重跑即可，不会产生重复数据。
 >
-> seed 脚本会自动把当前进程切到 development 模式来建表，所以**全新空数据库也能一次跑通**，不需要手动改 `NODE_ENV`，也不需要 `--env-file=.env`（容器里没有该文件，环境变量由 compose 注入）。
+> 建表由 migrations 负责：容器启动时会自动执行 `npm run migrate`。用 `docker compose run` 临时跑 seed 时不会走启动命令，先确认迁移已应用（`docker compose run --rm --no-deps web npm run migrate`）；seed 本身不再建表。
 
 会创建：
 
@@ -233,19 +233,49 @@ docker compose logs -f web
 
 如果改了 collections 字段，建议先在本地或测试环境验证，再上线。
 
-如果这次更新包含**新增集合或数据库字段**（例如提示词的 `exampleImageUrl`、新增 `studio-posts` 集合），生产环境不会自动改表结构，需要先同步 schema，否则后台查询会报错（如 `no such column: xxx`）：
+schema 现在由 `src/migrations` 管理（`push: false`），**容器启动命令会自动执行迁移**，正常发布不需要手工干预：
+
+```dockerfile
+CMD ["sh", "-c", "npm run migrate && npm start"]
+```
+
+新增集合或字段的发布流程：
+
+1. 本地改完字段定义，生成迁移并审查 SQL：
+   ```bash
+   npm run migrate:create add-article-source-url   # 名字换成本次变更的语义
+   npm run migrate                                 # 本地应用
+   npm run generate:types
+   ```
+2. 迁移文件随代码一起提交，重新构建镜像并 `docker compose up -d`，启动时自动应用。
+3. 想在不重启容器的情况下手工执行：
+   ```bash
+   docker compose run --rm --no-deps web npm run migrate
+   docker compose run --rm --no-deps web npm run migrate:status
+   ```
+
+迁移失败会阻止容器启动（fail fast，避免结构不一致的库对外服务），排查入口是 `docker compose logs web --tail=100`。
+
+**不要再用 `npm run db:sync` 补结构**，它现在等价于 `npm run migrate`。早期项目用 drizzle push 建库，该机制在 SQLite 上靠「重建表」实现变更，列和索引重建都不幂等，会卡在 `no such column` 或 `index already exists`——这正是 2026-12 提示词批量导入时生产库反复失败的根因。
+
+**老库接入（push 时代建的库，只做一次）**：直接跑 `migrate` 会因为表已存在而全部报错，需要先对齐结构、再打基线标记：
 
 ```bash
-# 1. 先备份数据库（见第 12 节）
-# 2. 停 web，避免两个进程同时写同一个 SQLite 文件
 docker compose stop web
-# 3. 同步表结构：只补齐缺失的表和列，不改动已有数据，可重复执行
-docker compose run --rm --no-deps web npm run db:sync
-# 4. 重启
+
+# 1. 对齐结构：按最新 snapshot 补齐缺列 / 缺索引（只做加法，不建表、不删列、不改类型）
+docker compose run --rm --no-deps web npm run db:align
+docker compose run --rm --no-deps web npm run db:align -- --fix
+
+# 2. 打基线标记（同时清掉 push 遗留的 batch = -1 标记）
+docker compose run --rm --no-deps web npm run migrate:baseline -- --force
+
 docker compose start web
 ```
 
-`db:sync` 会切到 development 模式让 Payload 自动对比并补齐表结构（与 seed 的建表机制相同），并把每个集合、全局各查一条做自检，全部输出 `ok` 才算成功。
+`db:align` 不带参数时只报告差异，`--fix` 才执行；「缺表」「NOT NULL 无默认值」这类无法安全自动处理的项会单独列出来交给人判断。
+
+`migrate:baseline` 会把 `initial` 迁移标记为已应用，并删除 `payload_migrations` 里 `batch = -1` 的 dev 标记（后者不删，`migrate` 每次都会弹 `data loss will occur` 确认框，容器里必然卡死）。
 
 ## 11. 回滚
 
@@ -428,7 +458,7 @@ npm run build
 - [ ] `docker compose up -d` 成功
 - [ ] `/api/health` 返回 200
 - [ ] `/admin` 可登录
-- [ ] 如本次更新含新增集合/字段，已执行 `npm run db:sync` 并重启
+- [ ] 如本次更新含新增集合/字段，已在本地 `migrate:create` 并提交迁移文件，容器启动日志里 `migrate` 无报错
 - [ ] 已修改管理员密码
 - [ ] 已填写 ICP / 公安备案号
 - [ ] 首页、工具、文章、提示词移动端正常

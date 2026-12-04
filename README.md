@@ -20,7 +20,8 @@
 ```bash
 npm install
 cp .env.example .env
-npm run seed
+npm run migrate   # 按 src/migrations 建表（空库也要先跑这一步）
+npm run seed      # 初始化管理员和示例内容
 npm run dev
 ```
 
@@ -45,6 +46,9 @@ npm run dev                # 开发
 npm run build              # 生产构建
 npm run start              # 生产启动
 npm run seed               # 初始化管理员和示例内容（可重复执行）
+npm run migrate            # 执行待应用的数据库迁移（容器启动时自动跑）
+npm run migrate:create     # 改集合字段后生成迁移文件，需人工审查 SQL
+npm run migrate:status     # 查看迁移状态
 npm run data:export        # 导出全部内容和图片到 backups/
 npm run data:import -- backups/export-xxx   # 从备份导入
 npm run generate:types     # 修改 collections 后生成类型
@@ -226,7 +230,7 @@ npm run data:import -- backups/export-20261202-160000.tar.gz
 - 包含：分类、标签、图片、AI 工具、文章笔记、提示词、作品集、单页、站点设置
 - 导入按 `slug` 合并：已存在就更新，不存在就新建，可以反复执行不会产生重复
 - 图片按文件名复用，缺失的图片文件会在结论里列出来
-- 导入会自动建表，空库也能直接跑
+- 导入不再自动建表：空库先跑 `npm run migrate`（容器启动时会自动执行），再导入
 
 Docker 环境里用：
 

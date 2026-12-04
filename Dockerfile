@@ -30,4 +30,6 @@ COPY --from=builder --chown=nextjs:nodejs /app/postcss.config.mjs ./postcss.conf
 RUN mkdir -p /app/data /app/public/media /app/backups && chown nextjs:nodejs /app/data /app/public/media /app/backups
 USER nextjs
 EXPOSE 3000
-CMD ["npm", "start"]
+# 启动前先执行 migrations（幂等；无待执行迁移时几秒结束）。
+# 迁移失败则不启动，避免结构不一致的库对外提供服务。
+CMD ["sh", "-c", "npm run migrate && npm start"]

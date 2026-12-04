@@ -97,7 +97,10 @@ export default buildConfig({
     client: {
       url: process.env.DATABASE_URI || 'file:./data/payload.db',
     },
-    push: process.env.NODE_ENV !== 'production',
+    // schema 统一由 src/migrations 管理，本地与生产都执行 payload migrate。
+    // 关闭 drizzle push：它在 SQLite 上靠「重建表」实现变更，列/索引重建都不幂等，
+    // 会在生产库卡在 no such column / index already exists（详见 docs/deploy.md）。
+    push: false,
     // SQLite 单文件库被 web 进程和 seed/迁移脚本同时访问时，默认 busyTimeout=0 会立刻抛
     // SQLITE_BUSY: database is locked。给写操作留 15 秒排队时间。
     busyTimeout: 15_000,
