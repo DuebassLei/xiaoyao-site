@@ -247,6 +247,7 @@ body {
 /* 创作工作台工具栏按钮 */
 .tool-btn {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   height: 1.75rem;
   padding: 0 0.4rem;

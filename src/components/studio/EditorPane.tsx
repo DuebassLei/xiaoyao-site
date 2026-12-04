@@ -101,7 +101,8 @@ export function EditorPane({ value, onChange, textareaRef, selectionRef, onInser
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-wrap items-center gap-1 border-b border-line bg-white px-2 py-1.5">
+      {/* 移动端单行横向滚动，桌面端换行铺开 */}
+      <div className="flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar border-b border-line bg-white px-2 py-1.5 lg:flex-wrap lg:overflow-x-visible">
         {emphasisFormats.map(item => (
           <button
             key={item.id}
@@ -109,7 +110,7 @@ export function EditorPane({ value, onChange, textareaRef, selectionRef, onInser
             title={item.label}
             onMouseDown={keepEditorFocus}
             onClick={() => applyFormat(item.id)}
-            className="h-7 min-w-7 rounded-md border border-line px-1.5 text-xs font-bold text-body hover:border-primary hover:text-primary"
+            className="h-7 min-w-7 shrink-0 rounded-md border border-line px-1.5 text-xs font-bold text-body hover:border-primary hover:text-primary"
           >
             {item.symbol}
           </button>
