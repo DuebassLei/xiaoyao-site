@@ -4,6 +4,8 @@ import { getSiteSettings } from '@/lib/data'
 import { Container } from '../ui/Container'
 import { MobileMenu } from './MobileMenu'
 import { NavLink } from './NavLink'
+import { ThemeToggle } from './ThemeToggle'
+import { WeChatQrButton } from './WeChatQrButton'
 
 function safeHttpUrl(value?: string | null) {
   if (!value) return null
@@ -19,6 +21,8 @@ function safeHttpUrl(value?: string | null) {
 export async function SiteHeader() {
   const settings = await getSiteSettings()
   const githubUrl = safeHttpUrl(settings.githubUrl)
+  const qrImage = settings.qrImage && typeof settings.qrImage === 'object' ? settings.qrImage : null
+  const qrUrl = qrImage?.url
 
   return (
     <header className="sticky top-0 z-40 border-b border-line/80 bg-white/85 backdrop-blur">
@@ -43,9 +47,12 @@ export async function SiteHeader() {
             <NavLink href="/tools">AI 工具</NavLink>
             <NavLink href="/prompts">提示词</NavLink>
             <NavLink href="/articles">文章笔记</NavLink>
+            <NavLink href="/studio">写作排版</NavLink>
             <NavLink href="/works">作品集</NavLink>
             <NavLink href="/about">关于</NavLink>
           </nav>
+
+          {qrUrl && <WeChatQrButton qrUrl={qrUrl} qrName={settings.qrName} />}
 
           {githubUrl && (
             <a
@@ -66,6 +73,8 @@ export async function SiteHeader() {
               </svg>
             </a>
           )}
+
+          <ThemeToggle />
 
           <MobileMenu />
         </div>

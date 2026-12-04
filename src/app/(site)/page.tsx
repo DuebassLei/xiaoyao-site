@@ -25,7 +25,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="relative overflow-hidden border-b border-line bg-[linear-gradient(180deg,#f8fbff_0%,#eaf2ff_100%)]">
+      <section className="relative overflow-hidden border-b border-line bg-[linear-gradient(180deg,#f8fbff_0%,#eaf2ff_100%)] dark:bg-[linear-gradient(180deg,#0c1526_0%,#121f3a_100%)]">
         <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-primary/10 blur-2xl" />
         <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-white/70 blur-2xl" />
         <Container className="relative grid items-center gap-10 py-14 lg:grid-cols-[1.15fr_0.85fr] lg:py-20">
@@ -89,7 +89,7 @@ export default async function HomePage() {
               href={`/tools?category=${category.slug}`}
               className="group rounded-2xl border-2 border-transparent bg-white p-4 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-primary-line hover:shadow-card-hover"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary-ink transition group-hover:bg-primary group-hover:text-white">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary-ink transition group-hover:bg-primary group-hover:text-on-primary">
                 <CategoryIcon slug={category.slug} className="h-5 w-5" />
               </span>
               <div className="mt-3 text-sm font-extrabold group-hover:text-primary-ink">{category.name}</div>

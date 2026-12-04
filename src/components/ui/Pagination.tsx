@@ -43,7 +43,7 @@ export function Pagination({
               href={href(item)}
               aria-current={item === page ? 'page' : undefined}
               className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold transition ${
-                item === page ? 'bg-primary text-white' : 'border border-line bg-white hover:border-primary'
+                item === page ? 'bg-primary text-on-primary' : 'border border-line bg-white hover:border-primary'
               }`}
             >
               {item}

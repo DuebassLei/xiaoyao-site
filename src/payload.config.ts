@@ -17,7 +17,9 @@ import { Articles } from './collections/Articles'
 import { Prompts } from './collections/Prompts'
 import { Works } from './collections/Works'
 import { Pages } from './collections/Pages'
+import { StudioPosts } from './collections/StudioPosts'
 import { SiteSettings } from './globals/SiteSettings'
+import { StudioSettings } from './globals/StudioSettings'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -41,8 +43,8 @@ export default buildConfig({
   i18n: {
     supportedLanguages: { zh },
   },
-  collections: [Tools, Categories, Tags, Articles, Prompts, Works, Pages, Media, Users],
-  globals: [SiteSettings],
+  collections: [Tools, Categories, Tags, Articles, Prompts, Works, Pages, StudioPosts, Media, Users],
+  globals: [SiteSettings, StudioSettings],
   plugins: [
     importExportPlugin({
       // 只开放内容集合，账号和图片不参与导入导出

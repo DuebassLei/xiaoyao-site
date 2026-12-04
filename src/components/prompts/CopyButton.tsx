@@ -21,7 +21,7 @@ export function CopyButton({ text }: { text: string }) {
       type="button"
       onClick={copy}
       aria-live="polite"
-      className="rounded-full bg-primary px-4 py-2 text-xs font-bold text-white transition hover:bg-primary-deep"
+      className="rounded-full bg-primary px-4 py-2 text-xs font-bold text-on-primary transition hover:bg-primary-deep"
     >
       {status === 'copied' ? '已复制 ✓' : status === 'failed' ? '复制失败，请手动选择' : '复制提示词'}
     </button>

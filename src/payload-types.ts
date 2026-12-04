@@ -74,6 +74,7 @@ export interface Config {
     prompts: Prompt;
     works: Work;
     pages: Page;
+    'studio-posts': StudioPost;
     media: Media;
     users: User;
     exports: Export;
@@ -93,6 +94,7 @@ export interface Config {
     prompts: PromptsSelect<false> | PromptsSelect<true>;
     works: WorksSelect<false> | WorksSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
+    'studio-posts': StudioPostsSelect<false> | StudioPostsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     exports: ExportsSelect<false> | ExportsSelect<true>;
@@ -109,9 +111,11 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     'site-settings': SiteSetting;
+    'studio-settings': StudioSetting;
   };
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    'studio-settings': StudioSettingsSelect<false> | StudioSettingsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -379,6 +383,35 @@ export interface Page {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "studio-posts".
+ */
+export interface StudioPost {
+  id: number;
+  title: string;
+  content: string;
+  style?: string | null;
+  theme?: string | null;
+  customColor?: string | null;
+  followCard?: boolean | null;
+  endMark?: string | null;
+  imageFrame?: string | null;
+  brandAuthor?: string | null;
+  brandSlogan?: string | null;
+  bannerSpec?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  owner: number | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
@@ -624,6 +657,10 @@ export interface PayloadLockedDocument {
         value: number | Page;
       } | null)
     | ({
+        relationTo: 'studio-posts';
+        value: number | StudioPost;
+      } | null)
+    | ({
         relationTo: 'media';
         value: number | Media;
       } | null)
@@ -797,6 +834,26 @@ export interface PagesSelect<T extends boolean = true> {
   status?: T;
   seoTitle?: T;
   seoDescription?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "studio-posts_select".
+ */
+export interface StudioPostsSelect<T extends boolean = true> {
+  title?: T;
+  content?: T;
+  style?: T;
+  theme?: T;
+  customColor?: T;
+  followCard?: T;
+  endMark?: T;
+  imageFrame?: T;
+  brandAuthor?: T;
+  brandSlogan?: T;
+  bannerSpec?: T;
+  owner?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1036,6 +1093,29 @@ export interface SiteSetting {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "studio-settings".
+ */
+export interface StudioSetting {
+  id: number;
+  /**
+   * 登录用户在创作工作台上传图片时使用的目标图床。
+   */
+  imageBedProvider: 'local' | 'cloudinary' | 'smms';
+  cloudinaryCloudName?: string | null;
+  cloudinaryApiKey?: string | null;
+  /**
+   * 敏感信息，仅管理员可读。
+   */
+  cloudinaryApiSecret?: string | null;
+  /**
+   * 在 https://sm.ms主页 注册后获取，敏感信息仅管理员可读。
+   */
+  smmsToken?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
@@ -1052,6 +1132,20 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   footerText?: T;
   worksTitle?: T;
   worksIntro?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "studio-settings_select".
+ */
+export interface StudioSettingsSelect<T extends boolean = true> {
+  imageBedProvider?: T;
+  cloudinaryCloudName?: T;
+  cloudinaryApiKey?: T;
+  cloudinaryApiSecret?: T;
+  smmsToken?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -1083,6 +1177,7 @@ export interface TaskCreateCollectionExport {
       | 'prompts'
       | 'works'
       | 'pages'
+      | 'studio-posts'
       | 'media'
       | 'users'
       | 'exports'

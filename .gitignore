@@ -14,3 +14,5 @@ next-env.d.ts
 backups
 data/exports
 data/imports
+
+.trae/

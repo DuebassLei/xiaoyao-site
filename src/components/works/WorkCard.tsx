@@ -42,7 +42,7 @@ export function WorkCover({ work, className = '' }: { work: Work; className?: st
   }
 
   return (
-    <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[linear-gradient(135deg,#eff6ff_0%,#dbeafe_60%,#f8fafc_100%)]">
+    <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[linear-gradient(135deg,#eff6ff_0%,#dbeafe_60%,#f8fafc_100%)] dark:bg-[linear-gradient(135deg,#16233f_0%,#1c2d52_60%,#131c2e_100%)]">
       <span className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-white/60 blur-2xl" />
       <span className="pointer-events-none absolute -bottom-12 -left-8 h-28 w-28 rounded-full bg-primary/10 blur-2xl" />
       <span className="relative text-4xl font-black tracking-tight text-primary-ink/55">

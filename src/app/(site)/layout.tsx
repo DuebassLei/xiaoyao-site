@@ -5,6 +5,9 @@ import { SiteFooter } from '@/components/layout/SiteFooter'
 import { SiteHeader } from '@/components/layout/SiteHeader'
 import '../globals.css'
 
+// 首屏渲染前同步主题（localStorage 优先，其次跟随系统），避免暗色用户看到亮色闪烁
+const themeInitScript = `(function(){try{var s=localStorage.getItem('theme');var d=s?s==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;var r=document.documentElement;r.classList.toggle('dark',d);r.style.colorScheme=d?'dark':'light'}catch(e){}})()`
+
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
@@ -33,6 +36,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="zh-CN">
       <body className="min-h-screen">
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <SiteHeader />
         {children}
         <SiteFooter />

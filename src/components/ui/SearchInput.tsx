@@ -36,7 +36,7 @@ export function SearchInput({
       />
       <button
         type="submit"
-        className="rounded-full bg-primary px-5 py-2 text-sm font-bold text-white transition hover:bg-primary-deep active:translate-y-px"
+        className="rounded-full bg-primary px-5 py-2 text-sm font-bold text-on-primary transition hover:bg-primary-deep active:translate-y-px"
       >
         搜索
       </button>

@@ -4,11 +4,11 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'teal'
 
 const variants: Record<Variant, string> = {
   primary:
-    'bg-primary text-white border-2 border-primary-deep/10 shadow-button hover:-translate-y-0.5 hover:bg-primary-deep hover:shadow-button-hover active:translate-y-0',
+    'bg-primary text-on-primary border-2 border-primary-deep/10 shadow-button hover:-translate-y-0.5 hover:bg-primary-deep hover:shadow-button-hover active:translate-y-0',
   secondary:
     'bg-white text-ink border-2 border-line hover:border-primary hover:text-primary-ink',
   ghost: 'bg-transparent text-body hover:bg-surface-soft',
-  teal: 'bg-primary-ink text-white hover:bg-ink',
+  teal: 'bg-primary-ink text-on-primary hover:bg-primary-deep',
 }
 
 export function buttonClass(variant: Variant = 'primary', className = '') {
