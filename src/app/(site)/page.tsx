@@ -9,6 +9,7 @@ import { CategoryIcon } from '@/components/ui/CategoryIcon'
 import { Container } from '@/components/ui/Container'
 import { SearchInput } from '@/components/ui/SearchInput'
 import { SectionHeader } from '@/components/ui/SectionHeader'
+import { BannerCarousel, type BannerSlide } from '@/components/home/BannerCarousel'
 import { getArticles, getCategories, getPrompts, getSiteSettings, getTools, getWorks } from '@/lib/data'
 
 export const dynamic = 'force-dynamic'
@@ -23,27 +24,40 @@ export default async function HomePage() {
     getWorks({ limit: 3 }),
   ])
 
+  // 轮播图：后台「站点设置 → 首页轮播图」配置优先，未配置时使用默认三张推广卡片
+  const bannerSlides: BannerSlide[] = []
+  for (const banner of Array.isArray(settings.banners) ? settings.banners : []) {
+    const media = banner.image && typeof banner.image === 'object' ? banner.image : null
+    if (media?.url) {
+      bannerSlides.push({ image: media.url, title: banner.title || media.alt || undefined, link: banner.link || undefined })
+    }
+  }
+  if (bannerSlides.length === 0) {
+    bannerSlides.push(
+      { title: 'AI 工具', sub: '按分类逛逛，找到真正省时间的', link: '/tools', tone: 0 },
+      { title: '提示词', sub: '复制就能用，按自己的任务改一改', link: '/prompts', tone: 1 },
+      { title: '学习笔记', sub: '记录学习方法和踩过的坑', link: '/articles', tone: 2 },
+    )
+  }
+
   return (
     <>
       <section className="relative overflow-hidden border-b border-line bg-[linear-gradient(180deg,#f8fbff_0%,#eaf2ff_100%)] dark:bg-[linear-gradient(180deg,#0c1526_0%,#121f3a_100%)]">
         <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-primary/10 blur-2xl" />
         <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-white/70 blur-2xl" />
-        <Container className="relative grid items-center gap-10 py-14 lg:grid-cols-[1.15fr_0.85fr] lg:py-20">
+        <Container className="relative grid items-center gap-6 py-6 lg:grid-cols-[1fr_1.1fr] lg:py-9">
           <div>
-            <h1 className="max-w-2xl text-4xl font-black leading-[1.15] tracking-tight sm:text-5xl">
+            <h1 className="text-3xl font-black tracking-tight sm:text-4xl">
               把好用的 AI 工具，
               <br />
               收进一个安静的小站。
             </h1>
-            <p className="mt-5 max-w-xl text-sm leading-7 text-body sm:text-base">
-              {settings.description || '记录 AI 工具、提示词和日常学习笔记。不追热点，只留下真正用得上的东西。'}
-            </p>
 
-            <div className="mt-7 max-w-xl">
+            <div className="mt-5 max-w-xl">
               <SearchInput action="/search" placeholder="搜索 AI 工具、提示词或文章" />
             </div>
 
-            <div className="mt-6 flex flex-wrap gap-2">
+            <div className="mt-4 flex flex-wrap gap-2">
               {categories.slice(0, 6).map((category) => (
                 <Link
                   key={category.id}
@@ -55,32 +69,13 @@ export default async function HomePage() {
                 </Link>
               ))}
             </div>
-
-            <p className="mt-5 text-xs font-medium text-body">
-              个人学习与分享 · 非商业站点 · 无注册 / 无评论 / 无广告
-            </p>
           </div>
 
-          <div className="relative mx-auto hidden max-w-sm lg:block">
-            <div className="absolute inset-0 rotate-3 rounded-[3rem] bg-white/60" />
-            <img
-              src="/logo.png"
-              alt="小钥的小站 Logo"
-              width={512}
-              height={512}
-              className="relative w-full rounded-[3rem] border-4 border-white object-cover shadow-[0_20px_60px_rgba(37,99,235,0.18)]"
-            />
-            <div className="absolute -bottom-5 -left-8 flex items-center gap-1.5 rounded-2xl border-2 border-line bg-white px-4 py-3 text-xs font-bold shadow-lg">
-              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-primary-ink" fill="currentColor" aria-hidden="true">
-                <path d="M12 2.5 14 9l6.5 2-6.5 2-2 6.5-2-6.5L3.5 11 10 9Z" />
-              </svg>
-              AI 工具 · 提示词 · 笔记
-            </div>
-          </div>
+          <BannerCarousel slides={bannerSlides} />
         </Container>
       </section>
 
-      <Container className="py-14">
+      <Container className="py-10 sm:py-12">
         <SectionHeader title="按分类逛逛" subtitle="先从你最需要的场景开始" href="/tools" />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {categories.map((category) => (
@@ -99,7 +94,7 @@ export default async function HomePage() {
         </div>
       </Container>
 
-      <Container className="pb-14">
+      <Container className="pb-10 sm:pb-12">
         <SectionHeader title="精选工具" subtitle="我实际用过、觉得值得留下的工具" href="/tools" />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {featuredTools.docs.map((tool) => (
@@ -108,7 +103,7 @@ export default async function HomePage() {
         </div>
       </Container>
 
-      <div className="bg-white/50 py-14">
+      <div className="bg-white/50 py-10 sm:py-12">
         <Container>
           <SectionHeader title="最近写的笔记" subtitle="学习过程里的记录和踩坑" href="/articles" />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -119,7 +114,7 @@ export default async function HomePage() {
         </Container>
       </div>
 
-      <Container className="py-14">
+      <Container className="py-10 sm:py-12">
         <SectionHeader title="好用的提示词" subtitle="复制就能用，按自己的任务再改一改" href="/prompts" />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {latestPrompts.docs.map((prompt) => (
@@ -129,7 +124,7 @@ export default async function HomePage() {
       </Container>
 
       {works.docs.length > 0 && (
-        <div className="bg-white/50 py-14">
+        <div className="bg-white/50 py-10 sm:py-12">
           <Container>
             <SectionHeader title="我做的东西" subtitle="自己动手做的网站和小项目，点进去能直接看效果" href="/works" />
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -141,7 +136,7 @@ export default async function HomePage() {
         </div>
       )}
 
-      <Container className="pb-20">
+      <Container className="pb-14">
         <div className="relative overflow-hidden rounded-[2rem] border border-primary-line bg-primary-soft px-6 py-10 sm:px-10">
           <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/40 blur-2xl" />
           <div className="relative max-w-2xl">

@@ -33,23 +33,23 @@ export default async function SearchPage({ searchParams }: PageProps) {
   const total = (tools?.totalDocs || 0) + (articles?.totalDocs || 0) + (prompts?.totalDocs || 0)
 
   return (
-    <Container className="py-10 sm:py-14">
+    <Container className="pt-6 pb-10 sm:pt-8 sm:pb-12">
       <div className="mx-auto max-w-2xl text-center">
         <h1 className="text-3xl font-black tracking-tight sm:text-4xl">搜索小站</h1>
-        <p className="mt-3 text-sm text-body">工具、提示词、文章，一次搜完。</p>
-        <div className="mt-6">
+        <p className="mt-2 text-sm text-body">工具、提示词、文章，一次搜完。</p>
+        <div className="mt-5">
           <SearchInput action="/search" defaultValue={keyword} placeholder="输入关键词，比如 写作、Claude、提示词" />
         </div>
       </div>
 
       {!keyword && (
-        <div className="mx-auto mt-10 max-w-2xl">
+        <div className="mx-auto mt-8 max-w-2xl">
           <EmptyState title="输入关键词开始搜索" description="可以搜工具名称、分类、提示词标题或文章内容。" />
         </div>
       )}
 
       {keyword && (
-        <div className="mt-10">
+        <div className="mt-8">
           <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
             <p>
               关键词「<span className="font-bold text-ink">{keyword}</span>」，共找到 {total} 条结果。

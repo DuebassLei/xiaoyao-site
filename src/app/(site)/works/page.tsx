@@ -26,20 +26,20 @@ export default async function WorksPage({ searchParams }: PageProps) {
   const [settings, works] = await Promise.all([getSiteSettings(), getWorks({ page, limit: 12 })])
 
   return (
-    <Container className="py-10 sm:py-14">
+    <Container className="pt-6 pb-10 sm:pt-8 sm:pb-12">
       <div className="max-w-2xl">
         <h1 className="text-3xl font-black tracking-tight sm:text-4xl">{settings.worksTitle || '作品集'}</h1>
-        <p className="mt-3 text-sm leading-7 text-body">
+        <p className="mt-2 text-sm leading-6 text-body">
           {settings.worksIntro || '这里放我自己做的东西：网站、小程序、开源小项目，以及一些视觉上的尝试。'}
         </p>
       </div>
 
-      <div className="mt-6 flex items-center justify-between text-sm text-muted">
+      <div className="mt-5 flex items-center justify-between text-sm text-muted">
         <span>共 {works.totalDocs} 个作品</span>
       </div>
 
       {works.docs.length > 0 ? (
-        <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-3 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {works.docs.map((work) => (
             <WorkCard key={work.id} work={work} />
           ))}

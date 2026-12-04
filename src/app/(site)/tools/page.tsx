@@ -31,27 +31,28 @@ export default async function ToolsPage({ searchParams }: PageProps) {
   const activeCategory = categories.find((item) => item.slug === params.category)
 
   return (
-    <Container className="py-10 sm:py-14">
-      <div className="max-w-2xl">
-        <h1 className="flex items-center gap-2.5 text-3xl font-black tracking-tight sm:text-4xl">
-          {activeCategory && <CategoryIcon slug={activeCategory.slug} className="h-8 w-8 shrink-0 text-primary-ink" />}
-          {activeCategory ? activeCategory.name : 'AI 工具'}
-        </h1>
-        <p className="mt-3 text-sm leading-7 text-body">
-          {activeCategory?.description || '按分类和关键词筛选，找到真正能省时间的工具。本站只做介绍和官网链接，不提供账号、代充或破解服务。'}
-        </p>
+    <Container className="pt-6 pb-10 sm:pt-8 sm:pb-12">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <div className="max-w-2xl">
+          <h1 className="flex items-center gap-2.5 text-3xl font-black tracking-tight sm:text-4xl">
+            {activeCategory && <CategoryIcon slug={activeCategory.slug} className="h-8 w-8 shrink-0 text-primary-ink" />}
+            {activeCategory ? activeCategory.name : 'AI 工具'}
+          </h1>
+          <p className="mt-2 text-sm leading-6 text-body">
+            {activeCategory?.description || '按分类和关键词筛选，找到真正能省时间的工具。本站只做介绍和官网链接，不提供账号、代充或破解服务。'}
+          </p>
+        </div>
+        <div className="w-full sm:w-72">
+          <SearchInput
+            action="/tools"
+            defaultValue={params.q}
+            placeholder="搜索工具名称、简介或分类"
+            hidden={{ category: params.category }}
+          />
+        </div>
       </div>
 
-      <div className="mt-7 max-w-2xl">
-        <SearchInput
-          action="/tools"
-          defaultValue={params.q}
-          placeholder="搜索工具名称、简介或分类"
-          hidden={{ category: params.category }}
-        />
-      </div>
-
-      <div className="mt-6 flex flex-wrap gap-2">
+      <div className="mt-4 flex flex-wrap gap-2">
         <Link
           href="/tools"
           aria-current={!params.category ? 'page' : undefined}
@@ -78,13 +79,13 @@ export default async function ToolsPage({ searchParams }: PageProps) {
         ))}
       </div>
 
-      <div className="mt-6 flex items-center justify-between text-sm text-muted">
+      <div className="mt-4 flex items-center justify-between text-sm text-muted">
         <span>共 {tools.totalDocs} 个工具</span>
         {params.q && <span>关键词：{params.q}</span>}
       </div>
 
       {tools.docs.length > 0 ? (
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {tools.docs.map((tool) => (
             <ToolCard key={tool.id} tool={tool} />
           ))}

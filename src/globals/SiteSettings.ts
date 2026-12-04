@@ -56,6 +56,33 @@ export const SiteSettings: GlobalConfig = {
     { name: 'footerText', type: 'text', label: 'Footer 文案' },
     {
       type: 'collapsible',
+      label: '首页轮播图',
+      admin: { initCollapsed: true },
+      fields: [
+        {
+          name: 'banners',
+          type: 'array',
+          label: '轮播图',
+          maxRows: 3,
+          admin: {
+            description:
+              '显示在首页右侧的横向轮播图，建议上传 1200×420 左右的横向图片（约 21:9）。未配置时前台显示默认的三张推广卡片。',
+          },
+          fields: [
+            { name: 'image', type: 'upload', relationTo: 'media', label: '图片', required: true },
+            { name: 'title', type: 'text', label: '图片说明', admin: { description: '无障碍描述，留空则使用图片自带说明。' } },
+            {
+              name: 'link',
+              type: 'text',
+              label: '跳转链接',
+              admin: { description: '点击轮播图跳转的地址，例如 /tools 或完整网址；留空则不可点击。' },
+            },
+          ],
+        },
+      ],
+    },
+    {
+      type: 'collapsible',
       label: '作品集页面',
       admin: { initCollapsed: true },
       fields: [

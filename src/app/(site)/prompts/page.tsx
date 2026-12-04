@@ -28,19 +28,20 @@ export default async function PromptsPage({ searchParams }: PageProps) {
   ])
 
   return (
-    <Container className="py-10 sm:py-14">
-      <div className="max-w-2xl">
-        <h1 className="text-3xl font-black tracking-tight sm:text-4xl">提示词</h1>
-        <p className="mt-3 text-sm leading-7 text-body">
-          这些是我自己常用的提示词模板。复制后按你的任务改一改，比追求“万能提示词”更有效。
-        </p>
+    <Container className="pt-6 pb-10 sm:pt-8 sm:pb-12">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <div className="max-w-2xl">
+          <h1 className="text-3xl font-black tracking-tight sm:text-4xl">提示词</h1>
+          <p className="mt-2 text-sm leading-6 text-body">
+            这些是我自己常用的提示词模板。复制后按你的任务改一改，比追求“万能提示词”更有效。
+          </p>
+        </div>
+        <div className="w-full sm:w-72">
+          <SearchInput action="/prompts" defaultValue={params.q} placeholder="搜索提示词标题、简介或正文" hidden={{ tag: params.tag }} />
+        </div>
       </div>
 
-      <div className="mt-7 max-w-2xl">
-        <SearchInput action="/prompts" defaultValue={params.q} placeholder="搜索提示词标题、简介或正文" hidden={{ tag: params.tag }} />
-      </div>
-
-      <div className="mt-6 flex flex-wrap gap-2">
+      <div className="mt-4 flex flex-wrap gap-2">
         <Link
           href="/prompts"
           aria-current={!params.tag ? 'page' : undefined}
@@ -64,10 +65,10 @@ export default async function PromptsPage({ searchParams }: PageProps) {
         ))}
       </div>
 
-      <div className="mt-6 text-sm text-muted">共 {prompts.totalDocs} 个提示词</div>
+      <div className="mt-4 text-sm text-muted">共 {prompts.totalDocs} 个提示词</div>
 
       {prompts.docs.length > 0 ? (
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {prompts.docs.map((prompt) => (
             <PromptCard key={prompt.id} prompt={prompt} />
           ))}
