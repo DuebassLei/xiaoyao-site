@@ -233,14 +233,19 @@ docker compose logs -f web
 
 如果改了 collections 字段，建议先在本地或测试环境验证，再上线。
 
-如果这次更新包含**新增数据库字段**（例如提示词的 `exampleImageUrl`），生产环境不会自动加列，需要先生成并执行迁移，否则查询会报错：
+如果这次更新包含**新增集合或数据库字段**（例如提示词的 `exampleImageUrl`、新增 `studio-posts` 集合），生产环境不会自动改表结构，需要先同步 schema，否则后台查询会报错（如 `no such column: xxx`）：
 
 ```bash
-npx payload migrate:create    # 本地生成迁移文件，随代码一起提交
+# 1. 先备份数据库（见第 12 节）
+# 2. 停 web，避免两个进程同时写同一个 SQLite 文件
 docker compose stop web
-docker compose run --rm --no-deps web npm run migrate
+# 3. 同步表结构：只补齐缺失的表和列，不改动已有数据，可重复执行
+docker compose run --rm --no-deps web npm run db:sync
+# 4. 重启
 docker compose start web
 ```
+
+`db:sync` 会切到 development 模式让 Payload 自动对比并补齐表结构（与 seed 的建表机制相同），并把每个集合、全局各查一条做自检，全部输出 `ok` 才算成功。
 
 ## 11. 回滚
 
@@ -423,6 +428,7 @@ npm run build
 - [ ] `docker compose up -d` 成功
 - [ ] `/api/health` 返回 200
 - [ ] `/admin` 可登录
+- [ ] 如本次更新含新增集合/字段，已执行 `npm run db:sync` 并重启
 - [ ] 已修改管理员密码
 - [ ] 已填写 ICP / 公安备案号
 - [ ] 首页、工具、文章、提示词移动端正常
