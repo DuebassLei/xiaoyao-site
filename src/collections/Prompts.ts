@@ -26,6 +26,9 @@ export const Prompts: CollectionConfig = {
       type: 'textarea',
       label: '提示词正文',
       required: true,
+      // Payload 默认 defaultMaxTextLength=40000，外部导入的长绘图提示词会超出，
+      // 这里单独放宽提示词正文上限，避免批量导入时字段校验失败。
+      maxLength: 100_000,
       admin: { rows: 16 },
     },
     {
