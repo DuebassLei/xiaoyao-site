@@ -1,10 +1,9 @@
 import Link from 'next/link'
 
-import { getResourceNavGroups, getSiteSettings } from '@/lib/data'
+import { getSiteSettings } from '@/lib/data'
 import { Container } from '../ui/Container'
 import { MobileMenu } from './MobileMenu'
 import { NavLink } from './NavLink'
-import { ResourcesMenu } from './ResourcesMenu'
 import { ThemeToggle } from './ThemeToggle'
 import { UserMenu } from './UserMenu'
 import { WeChatQrButton } from './WeChatQrButton'
@@ -21,7 +20,7 @@ function safeHttpUrl(value?: string | null) {
 }
 
 export async function SiteHeader() {
-  const [settings, resourceGroups] = await Promise.all([getSiteSettings(), getResourceNavGroups()])
+  const settings = await getSiteSettings()
   const githubUrl = safeHttpUrl(settings.githubUrl)
   const qrImage = settings.qrImage && typeof settings.qrImage === 'object' ? settings.qrImage : null
   const qrUrl = qrImage?.url
@@ -47,7 +46,7 @@ export async function SiteHeader() {
           <nav className="hidden items-center gap-1 md:flex" aria-label="主导航">
             <NavLink href="/">首页</NavLink>
             <NavLink href="/tools">AI 工具</NavLink>
-            <ResourcesMenu groups={resourceGroups} />
+            <NavLink href="/resources">资源导航</NavLink>
             <NavLink href="/prompts">提示词</NavLink>
             <NavLink href="/articles">文章笔记</NavLink>
             <NavLink href="/studio">写作排版</NavLink>
@@ -81,7 +80,7 @@ export async function SiteHeader() {
 
           <UserMenu />
 
-          <MobileMenu resourceGroups={resourceGroups} />
+          <MobileMenu />
         </div>
       </Container>
     </header>
