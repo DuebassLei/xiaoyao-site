@@ -75,6 +75,7 @@ export interface Config {
     works: Work;
     pages: Page;
     'studio-posts': StudioPost;
+    'wechat-accounts': WechatAccount;
     resources: Resource;
     'resource-categories': ResourceCategory;
     media: Media;
@@ -97,6 +98,7 @@ export interface Config {
     works: WorksSelect<false> | WorksSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     'studio-posts': StudioPostsSelect<false> | StudioPostsSelect<true>;
+    'wechat-accounts': WechatAccountsSelect<false> | WechatAccountsSelect<true>;
     resources: ResourcesSelect<false> | ResourcesSelect<true>;
     'resource-categories': ResourceCategoriesSelect<false> | ResourceCategoriesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -450,6 +452,29 @@ export interface User {
   collection: 'users';
 }
 /**
+ * 用于创作工作台的「推送微信」功能，可配置多个公众号，推送时选择其一。
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wechat-accounts".
+ */
+export interface WechatAccount {
+  id: number;
+  /**
+   * 推送时显示的选择名称，例如「小钥AI」。
+   */
+  name: string;
+  /**
+   * 公众号后台「设置与开发 → 基本配置」获取。
+   */
+  appId: string;
+  /**
+   * 敏感信息，仅管理员可读；服务器出口 IP 需加入公众号 IP 白名单。
+   */
+  appSecret: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "resources".
  */
@@ -730,6 +755,10 @@ export interface PayloadLockedDocument {
         value: number | StudioPost;
       } | null)
     | ({
+        relationTo: 'wechat-accounts';
+        value: number | WechatAccount;
+      } | null)
+    | ({
         relationTo: 'resources';
         value: number | Resource;
       } | null)
@@ -932,6 +961,17 @@ export interface StudioPostsSelect<T extends boolean = true> {
   brandSlogan?: T;
   bannerSpec?: T;
   owner?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wechat-accounts_select".
+ */
+export interface WechatAccountsSelect<T extends boolean = true> {
+  name?: T;
+  appId?: T;
+  appSecret?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1316,6 +1356,7 @@ export interface TaskCreateCollectionExport {
       | 'works'
       | 'pages'
       | 'studio-posts'
+      | 'wechat-accounts'
       | 'resources'
       | 'resource-categories'
       | 'media'

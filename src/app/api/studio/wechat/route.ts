@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server'
+
+import { getPayloadClient } from '@/lib/payload'
 import { WechatError, pushWechatDraft, verifyWechatCredentials } from '@/lib/studio/wechat'
 
 export const dynamic = 'force-dynamic'
@@ -9,6 +11,7 @@ const MAX_COVER_LENGTH = 8_000_000
 
 type Payload = {
   action?: unknown
+  accountId?: unknown
   appId?: unknown
   appSecret?: unknown
   title?: unknown
@@ -22,6 +25,24 @@ function fail(message: string, status = 400, code?: number) {
   return NextResponse.json({ ok: false, message, code }, { status })
 }
 
+/** 超管可选账号列表：只返回 id 和名称，AppSecret 不出服务端。 */
+export async function GET(request: Request) {
+  const payload = await getPayloadClient()
+  const { user } = await payload.auth({ headers: request.headers })
+  if (!user) return fail('请先登录后再使用后台配置的公众号账号。', 401)
+  if ((user as { role?: string }).role !== 'admin') return fail('只有管理员可以使用后台配置的公众号账号。', 403)
+
+  const result = await payload.find({
+    collection: 'wechat-accounts',
+    limit: 100,
+    sort: 'name',
+    depth: 0,
+    overrideAccess: true,
+  })
+  const accounts = result.docs.map(doc => ({ id: String(doc.id), name: doc.name }))
+  return NextResponse.json({ ok: true, accounts })
+}
+
 export async function POST(request: Request) {
   let body: Payload
   try {
@@ -30,14 +51,41 @@ export async function POST(request: Request) {
     return fail('请求格式不正确。')
   }
 
-  const appId = String(body.appId ?? '').trim()
-  const appSecret = String(body.appSecret ?? '').trim()
+  const accountId = String(body.accountId ?? '').trim()
+  let appId = String(body.appId ?? '').trim()
+  let appSecret = String(body.appSecret ?? '').trim()
 
-  if (!/^wx[0-9a-zA-Z]{16}$/.test(appId)) {
-    return fail('AppID 格式不正确，应为 wx 开头的 18 位字符。')
-  }
-  if (appSecret.length < 16) {
-    return fail('AppSecret 长度不正确，请到公众号后台「设置与开发 → 基本配置」重新复制。')
+  if (accountId) {
+    // 后台配置的账号：仅管理员可用，凭证由服务端读取
+    const payload = await getPayloadClient()
+    const { user } = await payload.auth({ headers: request.headers })
+    if (!user) return fail('请先登录后再使用后台配置的公众号账号。', 401)
+    if ((user as { role?: string }).role !== 'admin') return fail('只有管理员可以使用后台配置的公众号账号。', 403)
+
+    let account
+    try {
+      account = await payload.findByID({
+        collection: 'wechat-accounts',
+        id: accountId,
+        depth: 0,
+        overrideAccess: true,
+      })
+    } catch {
+      return fail('所选公众号账号不存在，请重新选择。')
+    }
+    appId = String(account.appId ?? '').trim()
+    appSecret = String(account.appSecret ?? '').trim()
+    if (!/^wx[0-9a-zA-Z]{16}$/.test(appId) || appSecret.length < 16) {
+      return fail('所选公众号账号配置不完整，请管理员在后台「系统 → 公众号账号」检查。')
+    }
+  } else {
+    // 未登录或普通登录用户：沿用本机填写的凭证
+    if (!/^wx[0-9a-zA-Z]{16}$/.test(appId)) {
+      return fail('AppID 格式不正确，应为 wx 开头的 18 位字符。')
+    }
+    if (appSecret.length < 16) {
+      return fail('AppSecret 长度不正确，请到公众号后台「设置与开发 → 基本配置」重新复制。')
+    }
   }
 
   try {

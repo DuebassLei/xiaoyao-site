@@ -36,7 +36,7 @@ export function WorkCover({ work, className = '' }: { work: Work; className?: st
         width={1200}
         height={800}
         loading="lazy"
-        className={`h-full w-full object-cover transition duration-500 group-hover:scale-[1.03] ${className}`}
+        className={`h-full w-full object-contain transition duration-500 ${className}`}
       />
     )
   }

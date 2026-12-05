@@ -20,6 +20,7 @@ import { Prompts } from './collections/Prompts'
 import { Works } from './collections/Works'
 import { Pages } from './collections/Pages'
 import { StudioPosts } from './collections/StudioPosts'
+import { WechatAccounts } from './collections/WechatAccounts'
 import { SiteSettings } from './globals/SiteSettings'
 import { StudioSettings } from './globals/StudioSettings'
 
@@ -54,6 +55,7 @@ export default buildConfig({
     Works,
     Pages,
     StudioPosts,
+    WechatAccounts,
     Resources,
     ResourceCategories,
     Media,

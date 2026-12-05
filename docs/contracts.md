@@ -73,6 +73,8 @@ resource-categories 资源分类：name, slug, icon, description,
                parent(自关联，可空，最多两级), sort, status
 resources      资源：title, slug, url(仅 http/https), description,
                category, logo, featured, sort, status, publishedAt, seo
+wechat-accounts 公众号账号（仅管理员）：name, appId, appSecret，
+               供创作工作台「推送微信」选择使用，密钥不出服务端
 site-settings  全局：siteName, tagline, description, logo, contactEmail,
                icp, policeRecord, footerText, worksTitle, worksIntro,
                banners(首页轮播图，最多 3 张：image/title/link，
@@ -88,6 +90,7 @@ imports        导入文件：插件自动创建，staticDir=data/imports，仅�
 - 公网：只读。
 - 后台：只有 `admin` / `editor` 能写。
 - `users` 集合只有已登录用户可读，只有管理员可创建/删除。
+- `wechat-accounts` 仅管理员可读写；创作工作台只通过服务端接口拿到账号名称，不暴露 AppSecret。
 - `media` 公网可读，只有管理员/编辑可上传。
 - 不提供公开注册、评论、投稿、点赞、收藏接口。
 
@@ -210,6 +213,8 @@ StaticPage
 Footer 预留 ICP 备案号和公安备案号，从 `site-settings` 读取。
 
 ## 9. 质量门禁
+
+本地迭代阶段复用已启动的 dev server，小改动跑 `npm run typecheck` 并访问受影响路由验证即可，不需要每次全量 `npm run build`（详见 `AGENTS.md` 8.4）。
 
 合并前必须通过：
 

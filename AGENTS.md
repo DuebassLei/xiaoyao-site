@@ -52,8 +52,9 @@ scripts/qa/**         冒烟测试
 ## 5. 常用命令
 
 ```bash
-npm run dev              # 本地开发
-npm run build            # 构建（合并前必须通过）
+npm run dev              # 本地开发（已在运行就复用，见 8.4）
+npm run typecheck        # 类型检查（本地小改动优先用它，不必全量构建）
+npm run build            # 全量构建（仅合并前或构建配置变更时执行）
 npm run seed             # 幂等填充示例数据（合并前必须跑通）
 npm run start            # 启动（合并前必须通过）
 npm run smoke            # 冒烟测试
@@ -70,6 +71,8 @@ npm run db:sync          # 等价于 npm run migrate（保留旧名供部署脚�
 ```
 
 ## 6. 质量门禁与部署注意
+
+本地迭代阶段不要每次全量构建：优先复用已启动的 dev server，小改动跑 `npm run typecheck` 并访问受影响路由验证即可（见 8.4）；下面的门禁只在合并前执行。
 
 - 合并前必须通过：`npm run build` → `npm run seed` → `npm run start`，并检查全部路由 + `/api/health`。
 - SQLite 多进程写入依赖 WAL 模式和 busyTimeout=15s，不要改动或移除该配置，否则会出现锁冲突。
@@ -198,10 +201,36 @@ process.exit(0)
 
 全新空库：`npm run migrate` 会按 `initial` 迁移一次建全所有表，不需要 seed 帮忙建表。
 
-### 8.4 dev server 注意
+### 8.4 本地服务复用与增量验证（不要重复启动、不要频繁全量 build）
 
-- `next dev` 检测到已有实例（同目录）会拒绝启动并报 `Another next dev server is already running`，先 `netstat -ano | findstr ":3000"` 找 PID 再决定复用还是 `taskkill /PID <pid> /F`。
-- 判断服务器是否存活用 `curl -s -o NUL -w "%{http_code}" http://localhost:3000 --max-time 60`，注意 PowerShell 里 curl 的退出码 23/28 不影响读取 HTTP 状态码输出。
+本地开发和测试优先复用已启动的服务，避免重复启动进程和每改一点就 `npm run build`：
+
+1. **先查端口，再决定是否启动**：
+
+   ```powershell
+   Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue
+   # 或：netstat -ano | findstr ":3000"
+   ```
+
+   端口已在监听时先探测：
+
+   ```powershell
+   curl.exe -s -o NUL -w "%{http_code}" http://localhost:3000/api/health --max-time 10
+   ```
+
+   能拿到 HTTP 状态码（200/3xx/404 等）说明服务可用，**直接复用，不要再起一个** `npm run dev` / `npm run start`。
+
+2. **不要随手杀进程**：只有确认服务卡死、跑的是旧产物必须重启，或用户明确要求时才 `taskkill /PID <pid> /F`。`next dev` 同目录重复启动会报 `Another next dev server is already running`，这是提示复用，不是让你换端口再起一个。
+3. **本地边改边看用 `npm run dev`**：dev server 自带增量编译和 HMR，已启动就复用；不要为了确认一处改动去跑 `npm run build`。
+4. **小改动只做快速验证**：
+   - `npm run typecheck`（等价 `tsc --noEmit`）做类型检查；
+   - 用 `curl.exe` 或浏览器访问受影响的路由/接口，确认返回正常；
+   - 不需要跑 `seed`、全量路由巡检或生产构建。
+5. **全量构建只放在合并前或构建配置变更时**：`npm run build` 会全量编译，并与 `.next` 目录共用，**dev server 运行期间不要跑 build**；需要构建时先停 dev server，构建完成再用 `npm run start` 验证。
+6. **`npm run start` 是一次性产物服务**：启动后改代码不会生效，必须重新 build + 重启；所以本地迭代优先 `npm run dev`，不要用 `npm run start` 反复重启来验证小改动。
+7. **Windows 下 `npm run start` 可能打印 `EADDRINUSE` 但子进程其实已监听 3000**：以端口状态和 HTTP 探测结果为准，不要因为 npm 退出码是 1 就反复启动或杀进程。
+
+判断服务器是否存活统一用：`curl.exe -s -o NUL -w "%{http_code}" http://localhost:3000 --max-time 60`（PowerShell 里 curl 退出码 23/28 不影响读取 HTTP 状态码输出）。
 
 ### 8.5 全量拉取公众号历史文章（2026-12 已验证，PC 微信 + Fiddler）
 

@@ -547,6 +547,7 @@ export function StudioWorkbench() {
       <SvgCardDialog open={svgOpen} prefs={current?.prefs ?? null} onClose={() => setSvgOpen(false)} onInsert={insertAtCursor} />
       <WechatDialog
         open={wxOpen}
+        user={user}
         onClose={() => setWxOpen(false)}
         defaultTitle={current?.title || '未命名草稿'}
         getHtml={() =>
