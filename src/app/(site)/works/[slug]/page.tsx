@@ -12,7 +12,8 @@ import { WorkCard, WorkCover, workCoverUrl, workKindLabel } from '@/components/w
 import { getRelatedWorks, getWorkBySlug } from '@/lib/data'
 import { formatDate } from '@/lib/format'
 
-export const dynamic = 'force-dynamic'
+// 内容仅后台改动，ISR 5 分钟足够新鲜（后台保存后 Payload 会触发按需刷新由 revalidate 路由兜底）
+export const revalidate = 300
 
 const getWork = cache(getWorkBySlug)
 

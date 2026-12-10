@@ -4,13 +4,15 @@ import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
 import { Markdown } from '@/components/Markdown'
+import { ViewTracker } from '@/components/articles/ViewTracker'
 import { buttonClass } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Container } from '@/components/ui/Container'
 import { mediaUrl, getArticleBySlug } from '@/lib/data'
 import { articleTypeLabels, formatDate } from '@/lib/format'
 
-export const dynamic = 'force-dynamic'
+// 内容仅后台改动，ISR 5 分钟足够新鲜（后台保存后 Payload 会触发按需刷新由 revalidate 路由兜底）
+export const revalidate = 300
 
 const getArticle = cache(getArticleBySlug)
 
@@ -20,9 +22,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params
   const article = await getArticle(slug)
   if (!article) return { title: '文章不存在' }
+  const coverUrl = mediaUrl(article.cover)
   return {
     title: article.seoTitle || article.title,
     description: article.seoDescription || article.excerpt || undefined,
+    openGraph: {
+      type: 'article',
+      title: article.title,
+      description: article.seoDescription || article.excerpt || undefined,
+      publishedTime: article.publishedAt || undefined,
+      images: coverUrl ? [{ url: coverUrl }] : undefined,
+    },
   }
 }
 
@@ -55,10 +65,14 @@ export default async function ArticleDetailPage({ params }: PageProps) {
       </nav>
 
       <article className="mx-auto max-w-3xl">
+        <ViewTracker slug={article.slug} />
         <h1 className="text-3xl font-black leading-tight tracking-tight sm:text-4xl">{article.title}</h1>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <Badge tone="yellow">{articleTypeLabels[article.type || 'note'] ?? '笔记'}</Badge>
           <span className="text-xs text-muted">{formatDate(article.publishedAt || article.createdAt)}</span>
+          {(article.views ?? 0) > 0 && (
+            <span className="text-xs text-muted">{article.views} 次阅读</span>
+          )}
         </div>
         {article.excerpt && <p className="mt-4 text-base leading-7 text-body">{article.excerpt}</p>}
 

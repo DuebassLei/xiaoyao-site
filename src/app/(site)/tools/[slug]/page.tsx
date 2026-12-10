@@ -9,10 +9,11 @@ import { ToolLogo } from '@/components/tools/ToolLogo'
 import { Badge } from '@/components/ui/Badge'
 import { buttonClass } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
-import { relationName, getRelatedTools, getToolBySlug } from '@/lib/data'
+import { relationName, getRelatedTools, getToolBySlug, mediaUrl } from '@/lib/data'
 import { formatDate, platformLabels, pricingLabels, regionLabels } from '@/lib/format'
 
-export const dynamic = 'force-dynamic'
+// 内容仅后台改动，ISR 5 分钟足够新鲜（后台保存后 Payload 会触发按需刷新由 revalidate 路由兜底）
+export const revalidate = 300
 
 const getTool = cache(getToolBySlug)
 
@@ -22,9 +23,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params
   const tool = await getTool(slug)
   if (!tool) return { title: '工具不存在' }
+  const coverUrl = mediaUrl(tool.logo)
   return {
     title: tool.seoTitle || tool.name,
     description: tool.seoDescription || tool.tagline,
+    openGraph: {
+      title: tool.name,
+      description: tool.seoDescription || tool.tagline,
+      images: coverUrl ? [{ url: coverUrl }] : undefined,
+    },
   }
 }
 

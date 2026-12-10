@@ -16,7 +16,8 @@ import {
 } from '@/lib/data'
 import { formatDate } from '@/lib/format'
 
-export const dynamic = 'force-dynamic'
+// 内容仅后台改动，ISR 5 分钟足够新鲜（后台保存后 Payload 会触发按需刷新由 revalidate 路由兜底）
+export const revalidate = 300
 
 const getResource = cache(getResourceBySlug)
 
@@ -36,9 +37,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params
   const resource = await getResource(slug)
   if (!resource) return { title: '资源不存在' }
+  const logoUrl = mediaUrl(resource.logo)
   return {
     title: resource.seoTitle || resource.title,
     description: resource.seoDescription || resource.description || undefined,
+    openGraph: {
+      title: resource.title,
+      description: resource.seoDescription || resource.description || undefined,
+      images: logoUrl ? [{ url: logoUrl }] : undefined,
+    },
   }
 }
 

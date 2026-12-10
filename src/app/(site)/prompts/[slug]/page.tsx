@@ -8,10 +8,11 @@ import { ExampleImage } from '@/components/prompts/ExampleImage'
 import { promptExampleImageUrl } from '@/components/prompts/PromptCard'
 import { Badge } from '@/components/ui/Badge'
 import { Container } from '@/components/ui/Container'
-import { getPromptBySlug } from '@/lib/data'
+import { getPromptBySlug, mediaUrl } from '@/lib/data'
 import { modelLabels } from '@/lib/format'
 
-export const dynamic = 'force-dynamic'
+// 内容仅后台改动，ISR 5 分钟足够新鲜（后台保存后 Payload 会触发按需刷新由 revalidate 路由兜底）
+export const revalidate = 300
 
 const getPrompt = cache(getPromptBySlug)
 
@@ -21,9 +22,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params
   const prompt = await getPrompt(slug)
   if (!prompt) return { title: '提示词不存在' }
+  const image = mediaUrl(prompt.exampleImage) || prompt.exampleImageUrl
   return {
     title: prompt.seoTitle || prompt.title,
     description: prompt.seoDescription || prompt.description || undefined,
+    openGraph: {
+      title: prompt.title,
+      description: prompt.seoDescription || prompt.description || undefined,
+      images: image ? [{ url: image }] : undefined,
+    },
   }
 }
 

@@ -60,18 +60,31 @@ export default buildConfig({
     supportedLanguages: { zh },
   },
   collections: [
-    Tools,
-    Categories,
-    Tags,
-    Articles,
-    Prompts,
-    Works,
-    Pages,
+    ...[Tools, Categories, Tags, Articles, Prompts, Works, Pages, Resources, ResourceCategories, Media].map(
+      // 前台内容集合：变更后立即刷新前台 ISR 缓存（失败仅打日志，不影响保存）
+      collection => ({
+        ...collection,
+        hooks: {
+          ...collection.hooks,
+          afterChange: [
+            ...(collection.hooks?.afterChange ?? []),
+            async ({ req }: { req: { payload: { logger: { warn: (arg: unknown) => void } } } }) => {
+              const serverUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
+              try {
+                await fetch(`${serverUrl}/api/revalidate`, {
+                  method: 'POST',
+                  headers: { 'x-revalidate-secret': process.env.PAYLOAD_SECRET || '' },
+                })
+              } catch (err) {
+                req.payload.logger.warn({ err, msg: '前台缓存刷新失败，将等待 ISR 自然过期' })
+              }
+            },
+          ],
+        },
+      }),
+    ),
     StudioPosts,
     WechatAccounts,
-    Resources,
-    ResourceCategories,
-    Media,
     Users,
   ],
   globals: [SiteSettings, StudioSettings],

@@ -12,7 +12,8 @@ import { SectionHeader } from '@/components/ui/SectionHeader'
 import { BannerCarousel, type BannerSlide } from '@/components/home/BannerCarousel'
 import { getArticles, getCategories, getPrompts, getSiteSettings, getTools, getWorks } from '@/lib/data'
 
-export const dynamic = 'force-dynamic'
+// 内容仅后台改动，ISR 5 分钟足够新鲜（后台保存后 Payload 会触发按需刷新由 revalidate 路由兜底）
+export const revalidate = 300
 
 export default async function HomePage() {
   const [settings, categories, featuredTools, latestArticles, latestPrompts, works] = await Promise.all([

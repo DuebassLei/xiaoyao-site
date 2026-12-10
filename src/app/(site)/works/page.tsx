@@ -6,7 +6,8 @@ import { Pagination } from '@/components/ui/Pagination'
 import { WorkCard } from '@/components/works/WorkCard'
 import { getSiteSettings, getWorks } from '@/lib/data'
 
-export const dynamic = 'force-dynamic'
+// 内容仅后台改动，ISR 5 分钟足够新鲜（后台保存后 Payload 会触发按需刷新由 revalidate 路由兜底）
+export const revalidate = 300
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings()
