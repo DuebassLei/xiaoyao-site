@@ -1,0 +1,29 @@
+# 可选的定时备份服务：与 docker-compose.yml 一起启动
+#   docker compose -f docker-compose.yml -f docker-compose.backup.yml up -d
+# 每 6 小时备份一次数据库到 xiaoyao_backups 卷，保留最近 28 份（约一周）。
+services:
+  backup:
+    image: xiaoyao-site:latest
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URI: file:/app/data/payload.db
+      BACKUP_DIR: /app/backups/db
+      BACKUP_KEEP: "28"
+    # 注意 data 卷必须可写：备份后要对主库做 WAL checkpoint
+    volumes:
+      - xiaoyao_data:/app/data
+      - xiaoyao_backups:/app/backups
+    depends_on:
+      web:
+        condition: service_healthy
+    entrypoint: ["sh", "-c"]
+    command: >
+      "while true; do
+        ./node_modules/.bin/tsx /app/scripts/data/backup.ts || echo 'backup failed, retry next cycle';
+        sleep 21600;
+      done"
+
+volumes:
+  xiaoyao_backups:

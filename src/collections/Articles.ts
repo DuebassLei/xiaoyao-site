@@ -73,6 +73,15 @@ export const Articles: CollectionConfig = {
     featuredField,
     statusField,
     publishedAtField,
+    {
+      name: 'views',
+      type: 'number',
+      label: '阅读次数',
+      defaultValue: 0,
+      // 只由服务端自增，后台与 API 都不直接编辑
+      access: { update: () => false },
+      admin: { readOnly: true, position: 'sidebar', description: '详情页访问时自动累加' },
+    },
     seoFields,
   ],
 }

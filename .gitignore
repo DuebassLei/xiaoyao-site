@@ -13,6 +13,7 @@ next-env.d.ts
 .workbuddy
 .impeccable/
 backups
+backups/db
 data/exports
 data/imports
 
