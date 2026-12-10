@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Generate Payload types & import map
+        run: |
+          npm run generate:types
+          npm run generate:importmap
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+        env:
+          PAYLOAD_SECRET: ci-secret-for-build-only
+          DATABASE_URI: file:./data/ci.db
+          NEXT_PUBLIC_SERVER_URL: http://localhost:3000

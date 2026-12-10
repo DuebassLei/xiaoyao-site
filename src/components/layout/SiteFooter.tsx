@@ -100,7 +100,7 @@ export async function SiteFooter() {
                 href="https://beian.miit.gov.cn"
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-1.5 transition-colors hover:text-primary-ink"
+                className="flex items-center gap-1.5 text-primary-ink/70 transition-colors hover:text-primary-ink"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5" aria-hidden>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z" />
@@ -114,7 +114,7 @@ export async function SiteFooter() {
                 href="https://beian.mps.gov.cn"
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-1.5 transition-colors hover:text-primary-ink"
+                className="flex items-center gap-1.5 text-primary-ink/70 transition-colors hover:text-primary-ink"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5" aria-hidden>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z" />

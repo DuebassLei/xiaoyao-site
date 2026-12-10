@@ -1,6 +1,7 @@
 import 'dotenv/config'
 import path from 'path'
 import { getPayload } from 'payload'
+import type { CollectionSlug } from 'payload'
 
 // schema 统一由 src/migrations 管理：空库先跑 npm run migrate，再执行 seed。
 // drizzle push 已全局关闭，这里不再强改 NODE_ENV（环境模式不再影响建表）。
@@ -75,7 +76,7 @@ async function ensureAdmin() {
   console.log(`已创建管理员：${adminEmail}`)
 }
 
-async function upsertDoc(collection: any, slug: string, data: Record<string, unknown>) {
+async function upsertDoc(collection: CollectionSlug, slug: string, data: Record<string, unknown>) {
   const existing = await withRetry(`查询 ${collection}/${slug}`, () =>
     payload.find({
       collection,
@@ -100,7 +101,8 @@ async function upsertDoc(collection: any, slug: string, data: Record<string, unk
   const doc = await withRetry(`创建 ${collection}/${slug}`, () =>
     payload.create({
       collection,
-      data: { ...data, slug },
+      // collection 为宽泛的 CollectionSlug 联合类型，data 结构无法静态收窄，运行时按各集合 schema 校验
+      data: { ...data, slug } as never,
       overrideAccess: true,
     }),
   )
