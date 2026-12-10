@@ -16,8 +16,14 @@ export const isAdminOrEditor: Access = ({ req: { user } }) => {
   return role === 'admin' || role === 'editor'
 }
 
-export const adminOrFirstUser: Access = ({ req: { user } }) =>
-  !user || roleOf(user) === 'admin'
+// 未登录时仅在「系统里还没有任何用户」时放行（首次初始化），
+// 之后的创建只能由 admin 操作；否则任何人都能 POST /api/users 注册管理员。
+export const adminOrFirstUser: Access = async ({ req }) => {
+  const { user } = req
+  if (user) return roleOf(user) === 'admin'
+  const { totalDocs } = await req.payload.count({ collection: 'users' })
+  return totalDocs === 0
+}
 
 export const publishedOrAdmin: Access = ({ req: { user } }) => {
   if (user) return true

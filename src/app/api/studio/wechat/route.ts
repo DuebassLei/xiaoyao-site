@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 
 import { getPayloadClient } from '@/lib/payload'
+import { clientKey, rateLimit } from '@/lib/rate-limit'
 import { WechatError, pushWechatDraft, verifyWechatCredentials } from '@/lib/studio/wechat'
 
 export const dynamic = 'force-dynamic'
@@ -49,6 +50,12 @@ export async function POST(request: Request) {
     body = (await request.json()) as Payload
   } catch {
     return fail('请求格式不正确。')
+  }
+
+  // 限流：防止频繁调用打满服务器或触发微信 IP 封禁（verify 10 次/分钟，push 5 次/分钟）
+  const limit = rateLimit(clientKey(request), body.action === 'verify' ? 'wechat-verify' : 'wechat-push', 10, 60_000)
+  if (!limit.ok) {
+    return fail(`操作过于频繁，请 ${limit.retryAfterSeconds} 秒后再试。`, 429)
   }
 
   const accountId = String(body.accountId ?? '').trim()

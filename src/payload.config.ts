@@ -27,6 +27,19 @@ import { StudioSettings } from './globals/StudioSettings'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
+/** PAYLOAD_SECRET 缺失时：生产直接报错，开发回退到 dev-secret 并给出警告。 */
+function getRequiredSecret(): string {
+  const secret = process.env.PAYLOAD_SECRET
+  if (secret) return secret
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(
+      'PAYLOAD_SECRET 未设置：生产环境必须提供强随机密钥（生成命令：openssl rand -base64 48）。',
+    )
+  }
+  console.warn('[payload] PAYLOAD_SECRET 未设置，开发环境回退到 dev-secret，切勿用于生产。')
+  return 'dev-secret'
+}
+
 export default buildConfig({
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000',
   admin: {
@@ -112,7 +125,8 @@ export default buildConfig({
     }),
   ],
   editor: lexicalEditor(),
-  secret: process.env.PAYLOAD_SECRET || 'dev-secret',
+  // 生产环境必须显式提供强随机密钥，缺失则拒绝启动，防止静默回退到弱密钥。
+  secret: getRequiredSecret(),
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },

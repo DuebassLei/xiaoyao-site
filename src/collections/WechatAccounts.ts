@@ -42,7 +42,13 @@ export const WechatAccounts: CollectionConfig = {
       type: 'text',
       label: 'AppSecret',
       required: true,
-      admin: { description: '敏感信息，仅管理员可读；服务器出口 IP 需加入公众号 IP 白名单。' },
+      admin: {
+        description: '敏感信息，仅管理员可读；服务器出口 IP 需加入公众号 IP 白名单。',
+        components: {
+          // 后台脱敏显示，避免打开页面即看到明文
+          Field: '/components/admin/SecretText#SecretText',
+        },
+      },
     },
   ],
 }

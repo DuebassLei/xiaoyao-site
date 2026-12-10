@@ -2,6 +2,7 @@
 import { NextResponse } from 'next/server'
 
 import { getPayloadClient } from '@/lib/payload'
+import { clientKey, rateLimit } from '@/lib/rate-limit'
 import { imageBedAdapters, MAX_UPLOAD_SIZE, type ImageBedConfig } from '@/lib/studio/imagebed'
 
 export const runtime = 'nodejs'
@@ -19,6 +20,15 @@ export async function POST(request: Request) {
   const payload = await getPayloadClient()
   const { user } = await payload.auth({ headers: request.headers })
   if (!user) return NextResponse.json({ error: '请先登录后再上传图片。' }, { status: 401 })
+
+  // 限流：上传走外网图床或落盘，防止高频滥用（20 次/分钟）
+  const limit = rateLimit(clientKey(request, user.id), 'studio-upload', 20, 60_000)
+  if (!limit.ok) {
+    return NextResponse.json(
+      { error: `上传过于频繁，请 ${limit.retryAfterSeconds} 秒后再试。` },
+      { status: 429, headers: { 'Retry-After': String(limit.retryAfterSeconds) } },
+    )
+  }
 
   let form: FormData
   try {
