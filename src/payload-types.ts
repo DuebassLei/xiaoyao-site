@@ -74,11 +74,11 @@ export interface Config {
     prompts: Prompt;
     works: Work;
     pages: Page;
-    'studio-posts': StudioPost;
-    'wechat-accounts': WechatAccount;
     resources: Resource;
     'resource-categories': ResourceCategory;
     media: Media;
+    'studio-posts': StudioPost;
+    'wechat-accounts': WechatAccount;
     users: User;
     exports: Export;
     imports: Import;
@@ -97,11 +97,11 @@ export interface Config {
     prompts: PromptsSelect<false> | PromptsSelect<true>;
     works: WorksSelect<false> | WorksSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
-    'studio-posts': StudioPostsSelect<false> | StudioPostsSelect<true>;
-    'wechat-accounts': WechatAccountsSelect<false> | WechatAccountsSelect<true>;
     resources: ResourcesSelect<false> | ResourcesSelect<true>;
     'resource-categories': ResourceCategoriesSelect<false> | ResourceCategoriesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    'studio-posts': StudioPostsSelect<false> | StudioPostsSelect<true>;
+    'wechat-accounts': WechatAccountsSelect<false> | WechatAccountsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     exports: ExportsSelect<false> | ExportsSelect<true>;
     imports: ImportsSelect<false> | ImportsSelect<true>;
@@ -291,6 +291,10 @@ export interface Article {
   featured?: boolean | null;
   status: 'draft' | 'published';
   publishedAt?: string | null;
+  /**
+   * 详情页访问时自动累加
+   */
+  views?: number | null;
   seoTitle?: string | null;
   seoDescription?: string | null;
   updatedAt: string;
@@ -396,6 +400,64 @@ export interface Page {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resources".
+ */
+export interface Resource {
+  id: number;
+  title: string;
+  /**
+   * 只使用英文、数字和连字符，例如 chatgpt、ai-writing
+   */
+  slug: string;
+  /**
+   * 详情页的「前往访问」按钮会跳转到这个地址，只支持 http/https
+   */
+  url: string;
+  description?: string | null;
+  category: number | ResourceCategory;
+  logo?: (number | null) | Media;
+  featured?: boolean | null;
+  /**
+   * 数字越小越靠前
+   */
+  sort?: number | null;
+  status: 'draft' | 'published';
+  publishedAt?: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resource-categories".
+ */
+export interface ResourceCategory {
+  id: number;
+  name: string;
+  /**
+   * 只使用英文、数字和连字符，例如 chatgpt、ai-writing
+   */
+  slug: string;
+  /**
+   * 例如 🎬 🎵 🛠️
+   */
+  icon?: string | null;
+  description?: string | null;
+  /**
+   * 留空表示一级分类；二级分类请选择所属的一级分类（最多两级）
+   */
+  parent?: (number | null) | ResourceCategory;
+  /**
+   * 数字越小越靠前
+   */
+  sort?: number | null;
+  status: 'draft' | 'published';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "studio-posts".
  */
 export interface StudioPost {
@@ -471,64 +533,6 @@ export interface WechatAccount {
    * 敏感信息，仅管理员可读；服务器出口 IP 需加入公众号 IP 白名单。
    */
   appSecret: string;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "resources".
- */
-export interface Resource {
-  id: number;
-  title: string;
-  /**
-   * 只使用英文、数字和连字符，例如 chatgpt、ai-writing
-   */
-  slug: string;
-  /**
-   * 详情页的「前往访问」按钮会跳转到这个地址，只支持 http/https
-   */
-  url: string;
-  description?: string | null;
-  category: number | ResourceCategory;
-  logo?: (number | null) | Media;
-  featured?: boolean | null;
-  /**
-   * 数字越小越靠前
-   */
-  sort?: number | null;
-  status: 'draft' | 'published';
-  publishedAt?: string | null;
-  seoTitle?: string | null;
-  seoDescription?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "resource-categories".
- */
-export interface ResourceCategory {
-  id: number;
-  name: string;
-  /**
-   * 只使用英文、数字和连字符，例如 chatgpt、ai-writing
-   */
-  slug: string;
-  /**
-   * 例如 🎬 🎵 🛠️
-   */
-  icon?: string | null;
-  description?: string | null;
-  /**
-   * 留空表示一级分类；二级分类请选择所属的一级分类（最多两级）
-   */
-  parent?: (number | null) | ResourceCategory;
-  /**
-   * 数字越小越靠前
-   */
-  sort?: number | null;
-  status: 'draft' | 'published';
   updatedAt: string;
   createdAt: string;
 }
@@ -751,14 +755,6 @@ export interface PayloadLockedDocument {
         value: number | Page;
       } | null)
     | ({
-        relationTo: 'studio-posts';
-        value: number | StudioPost;
-      } | null)
-    | ({
-        relationTo: 'wechat-accounts';
-        value: number | WechatAccount;
-      } | null)
-    | ({
         relationTo: 'resources';
         value: number | Resource;
       } | null)
@@ -769,6 +765,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'studio-posts';
+        value: number | StudioPost;
+      } | null)
+    | ({
+        relationTo: 'wechat-accounts';
+        value: number | WechatAccount;
       } | null)
     | ({
         relationTo: 'users';
@@ -880,6 +884,7 @@ export interface ArticlesSelect<T extends boolean = true> {
   featured?: T;
   status?: T;
   publishedAt?: T;
+  views?: T;
   seoTitle?: T;
   seoDescription?: T;
   updatedAt?: T;
@@ -941,37 +946,6 @@ export interface PagesSelect<T extends boolean = true> {
   status?: T;
   seoTitle?: T;
   seoDescription?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "studio-posts_select".
- */
-export interface StudioPostsSelect<T extends boolean = true> {
-  title?: T;
-  content?: T;
-  style?: T;
-  theme?: T;
-  customColor?: T;
-  followCard?: T;
-  endMark?: T;
-  imageFrame?: T;
-  brandAuthor?: T;
-  brandSlogan?: T;
-  bannerSpec?: T;
-  owner?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "wechat-accounts_select".
- */
-export interface WechatAccountsSelect<T extends boolean = true> {
-  name?: T;
-  appId?: T;
-  appSecret?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1052,6 +1026,37 @@ export interface MediaSelect<T extends boolean = true> {
               filename?: T;
             };
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "studio-posts_select".
+ */
+export interface StudioPostsSelect<T extends boolean = true> {
+  title?: T;
+  content?: T;
+  style?: T;
+  theme?: T;
+  customColor?: T;
+  followCard?: T;
+  endMark?: T;
+  imageFrame?: T;
+  brandAuthor?: T;
+  brandSlogan?: T;
+  bannerSpec?: T;
+  owner?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wechat-accounts_select".
+ */
+export interface WechatAccountsSelect<T extends boolean = true> {
+  name?: T;
+  appId?: T;
+  appSecret?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1355,11 +1360,11 @@ export interface TaskCreateCollectionExport {
       | 'prompts'
       | 'works'
       | 'pages'
-      | 'studio-posts'
-      | 'wechat-accounts'
       | 'resources'
       | 'resource-categories'
       | 'media'
+      | 'studio-posts'
+      | 'wechat-accounts'
       | 'users'
       | 'exports'
       | 'imports';
