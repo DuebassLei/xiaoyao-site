@@ -165,7 +165,16 @@ docker compose logs -f web
 
 构建失败时旧容器仍在，可用 `docker compose start web` 恢复旧版。勿使用 `docker compose down -v`，它会删除数据库和上传文件所在的数据卷。
 
-当前配置给 web 设定 768 MiB 容器上限、384 MiB Node 堆上限，Caddy 上限 128 MiB；Node 堆不等于进程总内存，图片处理等原生内存也会计入容器。`mem_limit` 只限制运行中的容器，不限制镜像构建，构建时使用单 worker、限制 Node 堆并串行安装依赖。可用 `docker stats`、`free -h` 和 `docker inspect --format '{{.State.OOMKilled}}' "$(docker compose ps -q web)"` 排查内存；若 web 频繁 OOM，应减少负载或升级内存，而不是关闭限制。
+当前配置给 web 设定 768 MiB 容器上限、384 MiB Node 堆上限，Caddy 上限 128 MiB；Node 堆不等于进程总内存，图片处理等原生内存也会计入容器。`mem_limit` 只限制运行中的容器，不限制镜像构建。
+
+构建阶段已内置的低内存策略（见 Dockerfile 的 builder 阶段与 `next.config.mjs`）：`DOCKER_LOW_MEMORY_BUILD=1` 会启用单 worker、预渲染并发=1 并**关闭预渲染 source map**（`enablePrerenderSourceMaps: false`，这是 `Generating static pages` 阶段 OOM 的主要原因）；同时用 `RAYON_NUM_THREADS=1`、`UV_THREADPOOL_SIZE=2` 压住 Turbopack/libuv 线程数，用 `--max-old-space-size=${NODE_HEAP_MB} --max-semi-space-size=16` 限制 Node 堆。默认 `NODE_HEAP_MB=768`，2G 主机可在 `.env` 或命令行下调到 640：
+
+```bash
+# 临时下调构建期堆上限（不改文件）
+NODE_HEAP_MB=640 docker compose build web
+```
+
+可用 `docker stats`、`free -h` 和 `docker inspect --format '{{.State.OOMKilled}}' "$(docker compose ps -q web)"` 排查内存；若 web 频繁 OOM，应减少负载或升级内存，而不是关闭限制。
 
 `NEXT_PUBLIC_SERVER_URL` 在构建时写入部分静态产物。修改域名后必须重新构建镜像；密钥则只在容器运行时从 `.env` 注入，不要用 Docker build args 传入真实密钥。
 
@@ -545,6 +554,13 @@ free -h   # 确认 Swap 一栏生效
 
 swap 放在普通云盘上速度较慢，但只影响构建速度，不影响线上运行性能。
 若主机有独立数据盘，把 `/swapfile` 放到数据盘上更好。
+
+除 swap 外，构建脚本本身也已做了针对性优化。若仍遇到 OOM，按下面顺序排查/调优：
+
+1. **先看是哪一步挂的**：`next build` 的 `Generating static pages` 阶段最吃内存，Dockerfile 已通过 `enablePrerenderSourceMaps: false` + 单 worker 压制；若日志显示编译（Compiling）阶段就被杀，多半是整体内存不足，优先加 swap / 换大内存机器构建。
+2. **下调构建期 Node 堆**：`NODE_HEAP_MB=640 docker compose build web`（或写进 `.env`）。堆上限越低，越早触发 GC、峰值 RSS 越小；但过低会报 `JavaScript heap out of memory`，此时再回调到 768/896。
+3. **确认没被并行任务叠加**：构建期间不要同时跑 `docker compose up`、备份容器或其他服务；`prod-deps` 阶段与 `next build` 是串行执行的。
+4. **兜底方案**：在内存更大的机器或 CI 上 `docker compose build web`，`docker save` 导出镜像或推到镜像仓库，再到服务器 `docker load`/`docker pull`，服务器只负责运行，完全绕开构建内存瓶颈。
 
 ### 17.4 运行时内存参考
 

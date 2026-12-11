@@ -4,6 +4,8 @@ services:
       context: .
       args:
         NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL:?请在 .env 中设置站点地址}
+        # 构建期 Node 堆上限（MB）；2G 主机可下调到 640，日志报 heap OOM 时再上调。
+        NODE_HEAP_MB: ${NODE_HEAP_MB:-768}
     image: xiaoyao-site:latest
     restart: unless-stopped
     # 2G 主机：给应用留出可控上限，避免 Node 把系统内存吃光。

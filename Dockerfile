@@ -15,11 +15,18 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 # 公共站点地址会被 Next.js 写入静态产物；Compose 在构建时传入真实域名。
 ARG NEXT_PUBLIC_SERVER_URL=http://localhost:3000
-# 限制 Node 堆和构建并发；Node 堆限制不是构建总内存上限。
+# 构建期 Node 堆上限（MB），可在 2G 主机上按需下调；出现 “JavaScript heap out of memory” 时再上调。
+ARG NODE_HEAP_MB=768
+# 内存控制三件套：
+#  1) --max-old-space-size 限制 Node 老生代堆，强制更早 GC，避免 RSS 一路涨到宿主机 OOM；
+#  2) --max-semi-space-size 压小新生代，进一步降低峰值内存；
+#  3) RAYON_NUM_THREADS / UV_THREADPOOL_SIZE 压住 Turbopack(Rust) 与 libuv 的并行线程数；
+#  配合 next.config 的 DOCKER_LOW_MEMORY_BUILD（单 worker + 关闭预渲染 source map）。
 # 构建时只使用占位密钥，运行时由 Compose 注入真实密钥。
-RUN NODE_OPTIONS=--max-old-space-size=768 \
+RUN NODE_OPTIONS="--max-old-space-size=${NODE_HEAP_MB} --max-semi-space-size=16" \
     DOCKER_LOW_MEMORY_BUILD=1 \
     RAYON_NUM_THREADS=1 \
+    UV_THREADPOOL_SIZE=2 \
     PAYLOAD_SECRET=build-time-placeholder \
     NEXT_PUBLIC_SERVER_URL="$NEXT_PUBLIC_SERVER_URL" \
     DATABASE_URI=file:./data/payload.db \
