@@ -142,7 +142,9 @@ docker compose config
 ### 3. 构建并启动
 
 ```bash
-docker compose up -d --build
+# 2 GB 机器建议先检查 swap；详细步骤见 docs/deploy.md 第 7 节
+docker compose build web
+docker compose up -d
 # 首次初始化：先停 web 再用一次性容器跑，避免和 web 进程抢 SQLite 写锁
 docker compose stop web
 docker compose run --rm --no-deps web npm run seed
@@ -176,7 +178,9 @@ docker compose exec -T web sh -c 'cat /app/data/payload.db' > backups/payload-$(
 
 ```bash
 git pull
-docker compose build
+# 2 GB 主机建议先停 web 腾出内存；构建期间网站不可用
+docker compose stop web
+docker compose build web
 docker compose up -d
 docker compose ps
 ```

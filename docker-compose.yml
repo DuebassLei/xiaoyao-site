@@ -1,12 +1,22 @@
 services:
   web:
-    build: .
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL:?请在 .env 中设置站点地址}
     image: xiaoyao-site:latest
     restart: unless-stopped
+    # 2G 主机：给应用留出可控上限，避免 Node 把系统内存吃光。
+    # 构建阶段不受此限制，请按部署文档控制并发并配置 swap。
+    mem_limit: 768m
+    mem_reservation: 384m
+    cpus: 1.0
     env_file:
       - .env
     environment:
       NODE_ENV: production
+      NODE_OPTIONS: --max-old-space-size=384
+      MALLOC_ARENA_MAX: "2"
       DATABASE_URI: file:/app/data/payload.db
       NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL}
       TZ: ${TZ:-Asia/Shanghai}
@@ -30,6 +40,8 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
+    mem_limit: 128m
+    mem_reservation: 32m
     environment:
       SITE_DOMAIN: ${SITE_DOMAIN:-localhost}
     ports:

@@ -133,12 +133,41 @@ docker compose config
 
 ## 7. 构建并启动
 
+### 2 GB 服务器的内存准备
+
+镜像构建比正常运行更耗内存，首次构建建议配置 2 GB swap 作为缓冲（会占用磁盘，速度比内存慢）。先用 `free -h` 和 `swapon --show` 检查；如果已经有足够的 swap，无需重复创建。以下仅适用于尚无 `/swapfile` 的 Ubuntu 主机，执行前确认磁盘空间充足：
+
 ```bash
-docker compose build
+sudo fallocate -l 2G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+# 持久化：确认 /etc/fstab 没有 /swapfile 条目后再执行一次
+printf '/swapfile none swap sw 0 0\n' | sudo tee -a /etc/fstab
+free -h
+```
+
+已有 swapfile 时不要覆盖或重复添加 fstab 条目。部分文件系统不支持 `fallocate` 创建 swapfile，请按系统文档处理。swap 是应急缓冲，不能保证构建一定成功；如仍然 OOM，建议在内存更大的机器或 CI 构建镜像，再推送到服务器运行。
+
+### 构建
+
+```bash
+# 老版本正在运行时，建议先停 web，给构建腾内存（网站会短暂不可用）
+docker compose stop web
+# 有可选 backup 服务时也先停掉它
+# docker compose -f docker-compose.yml -f docker-compose.backup.yml stop backup
+
+docker compose build web
 docker compose up -d
 docker compose ps
 docker compose logs -f web
 ```
+
+构建失败时旧容器仍在，可用 `docker compose start web` 恢复旧版。勿使用 `docker compose down -v`，它会删除数据库和上传文件所在的数据卷。
+
+当前配置给 web 设定 768 MiB 容器上限、384 MiB Node 堆上限，Caddy 上限 128 MiB；Node 堆不等于进程总内存，图片处理等原生内存也会计入容器。`mem_limit` 只限制运行中的容器，不限制镜像构建，构建时使用单 worker、限制 Node 堆并串行安装依赖。可用 `docker stats`、`free -h` 和 `docker inspect --format '{{.State.OOMKilled}}' "$(docker compose ps -q web)"` 排查内存；若 web 频繁 OOM，应减少负载或升级内存，而不是关闭限制。
+
+`NEXT_PUBLIC_SERVER_URL` 在构建时写入部分静态产物。修改域名后必须重新构建镜像；密钥则只在容器运行时从 `.env` 注入，不要用 Docker build args 传入真实密钥。
 
 Caddy 会自动申请 HTTPS 证书。首次启动可能需要几十秒。
 
@@ -223,7 +252,9 @@ docker compose start web
 
 ```bash
 git pull
-docker compose build
+# 2 GB 主机：停掉旧 web 再构建，避免新旧进程争抢内存（会短暂停服）
+docker compose stop web
+docker compose build web
 docker compose up -d
 docker compose ps
 docker compose logs -f web

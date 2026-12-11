@@ -5,6 +5,8 @@ services:
   backup:
     image: xiaoyao-site:latest
     restart: unless-stopped
+    # 备份进程也占用内存；2G 主机上与 web 一起计算预算。
+    mem_limit: 256m
     env_file:
       - .env
     environment:
