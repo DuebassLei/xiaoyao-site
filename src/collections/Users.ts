@@ -10,6 +10,7 @@ export const Users: CollectionConfig = {
     useAsTitle: 'email',
     defaultColumns: ['email', 'name', 'role'],
     group: '系统',
+    description: '后台管理员与编辑账号，仅管理员可删除。',
   },
   access: {
     create: adminOrFirstUser,

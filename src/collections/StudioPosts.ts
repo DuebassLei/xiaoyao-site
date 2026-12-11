@@ -18,6 +18,7 @@ export const StudioPosts: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['title', 'owner', 'updatedAt'],
     group: '创作',
+    description: '创作工作台保存的草稿，仅作者本人可见。',
   },
   access: {
     read: ownerOrAdmin,

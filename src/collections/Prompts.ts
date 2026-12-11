@@ -10,6 +10,7 @@ export const Prompts: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['title', 'model', 'status', 'publishedAt'],
     group: '内容',
+    description: '可复制的提示词库，按模型分类展示在 /prompts。',
   },
   access: {
     read: publishedOrAdmin,

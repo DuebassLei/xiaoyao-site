@@ -10,6 +10,7 @@ export const Categories: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['name', 'slug', 'sort'],
     group: '内容',
+    description: '文章与工具使用的分类，前台分类页按此聚合。',
   },
   access: {
     read: anyone,

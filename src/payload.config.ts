@@ -45,15 +45,29 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     components: {
+      beforeDashboard: ['/components/admin/Dashboard#Dashboard'],
+      beforeLogin: ['/components/admin/LoginIntro#LoginIntro'],
       graphics: {
         Logo: '/components/admin/Logo#AdminLogo',
         Icon: '/components/admin/Icon#AdminIcon',
+      },
+      // 后台自定义视图：五类内容单条/多条导入导出（zip 打包）
+      views: {
+        ContentTransfer: {
+          Component: '/components/admin/ContentTransfer#ContentTransfer',
+          path: '/content-transfer',
+        },
       },
     },
     importMap: { baseDir: path.resolve(dirname) },
     meta: {
       titleSuffix: ' · 小钥的小站',
       description: '小钥的小站内容管理后台',
+      icons: {
+        apple: '/logo.png',
+        icon: '/logo.png',
+        shortcut: '/logo.png',
+      },
     },
   },
   i18n: {

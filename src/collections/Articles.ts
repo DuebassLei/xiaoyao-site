@@ -10,6 +10,7 @@ export const Articles: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['title', 'type', 'featured', 'status', 'publishedAt'],
     group: '内容',
+    description: '站内的学习笔记、教程与工具心得，发布后展示在 /articles。',
   },
   access: {
     read: publishedOrAdmin,

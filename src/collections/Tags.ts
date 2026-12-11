@@ -10,6 +10,7 @@ export const Tags: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['name', 'slug'],
     group: '内容',
+    description: '内容标签，用于筛选与关联推荐。',
   },
   access: {
     read: anyone,

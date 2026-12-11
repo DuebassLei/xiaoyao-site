@@ -10,6 +10,7 @@ export const Tools: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['name', 'category', 'pricing', 'featured', 'status'],
     group: '内容',
+    description: '收录的 AI 工具目录，发布后展示在 /tools。',
   },
   access: {
     read: publishedOrAdmin,

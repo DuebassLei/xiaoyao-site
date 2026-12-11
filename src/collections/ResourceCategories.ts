@@ -10,6 +10,7 @@ export const ResourceCategories: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['name', 'parent', 'sort', 'status'],
     group: '资源导航',
+    description: '资源导航的一级/二级分类，决定前台分组顺序。',
   },
   access: {
     read: publishedOrAdmin,

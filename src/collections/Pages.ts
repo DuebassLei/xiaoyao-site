@@ -10,6 +10,7 @@ export const Pages: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['title', 'slug', 'status'],
     group: '内容',
+    description: '关于、隐私政策等单页内容，通过 /{slug} 访问。',
   },
   access: {
     read: publishedOrAdmin,

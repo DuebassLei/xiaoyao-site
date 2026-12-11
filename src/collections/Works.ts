@@ -21,6 +21,7 @@ export const Works: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['name', 'kind', 'year', 'featured', 'status'],
     group: '内容',
+    description: '作品集条目，发布后展示在 /works。',
   },
   access: {
     read: publishedOrAdmin,

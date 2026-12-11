@@ -159,6 +159,8 @@ export interface UserAuthOperations {
   };
 }
 /**
+ * 收录的 AI 工具目录，发布后展示在 /tools。
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "tools".
  */
@@ -194,6 +196,8 @@ export interface Tool {
   createdAt: string;
 }
 /**
+ * 上传的图片会保存到 public/media，并自动生成缩略图与卡片尺寸。
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
@@ -232,6 +236,8 @@ export interface Media {
   };
 }
 /**
+ * 文章与工具使用的分类，前台分类页按此聚合。
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "categories".
  */
@@ -252,6 +258,8 @@ export interface Category {
   createdAt: string;
 }
 /**
+ * 内容标签，用于筛选与关联推荐。
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "tags".
  */
@@ -266,6 +274,8 @@ export interface Tag {
   createdAt: string;
 }
 /**
+ * 站内的学习笔记、教程与工具心得，发布后展示在 /articles。
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "articles".
  */
@@ -301,6 +311,8 @@ export interface Article {
   createdAt: string;
 }
 /**
+ * 可复制的提示词库，按模型分类展示在 /prompts。
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "prompts".
  */
@@ -332,6 +344,8 @@ export interface Prompt {
   createdAt: string;
 }
 /**
+ * 作品集条目，发布后展示在 /works。
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "works".
  */
@@ -381,6 +395,8 @@ export interface Work {
   createdAt: string;
 }
 /**
+ * 关于、隐私政策等单页内容，通过 /{slug} 访问。
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
  */
@@ -399,6 +415,8 @@ export interface Page {
   createdAt: string;
 }
 /**
+ * 资源导航条目，发布后展示在 /resources。
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "resources".
  */
@@ -429,6 +447,8 @@ export interface Resource {
   createdAt: string;
 }
 /**
+ * 资源导航的一级/二级分类，决定前台分组顺序。
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "resource-categories".
  */
@@ -457,6 +477,8 @@ export interface ResourceCategory {
   createdAt: string;
 }
 /**
+ * 创作工作台保存的草稿，仅作者本人可见。
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "studio-posts".
  */
@@ -486,6 +508,8 @@ export interface StudioPost {
   createdAt: string;
 }
 /**
+ * 后台管理员与编辑账号，仅管理员可删除。
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -1213,15 +1237,37 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * 这里的信息会直接展示在前台页头、页脚和首页，修改后自动刷新站点缓存。
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
  */
 export interface SiteSetting {
   id: number;
+  /**
+   * 显示在页头、页脚和浏览器标签上。
+   */
   siteName?: string | null;
+  /**
+   * 显示在首页大标题下方。
+   */
   tagline?: string | null;
+  /**
+   * 用于 SEO 描述和分享卡片，建议 80 字以内。
+   */
   description?: string | null;
+  /**
+   * 建议使用透明背景的正方形 PNG，显示尺寸约 40×40。
+   */
   logo?: (number | null) | Media;
+  /**
+   * 显示在页脚，留空则不显示。
+   */
+  contactEmail?: string | null;
+  /**
+   * 填写完整地址，例如 https://github.com/yourname；留空则前台不显示图标。
+   */
+  githubUrl?: string | null;
   /**
    * 上传微信、公众号或联系方式二维码；留空则底部不显示。建议使用清晰的正方形图片。
    */
@@ -1230,13 +1276,17 @@ export interface SiteSetting {
    * 显示在二维码上方，例如「微信公众号」「微信联系我」；留空则显示「二维码」。
    */
   qrName?: string | null;
-  contactEmail?: string | null;
   /**
-   * 填写完整地址，例如 https://github.com/yourname；留空则前台不显示图标。
+   * 例如：京ICP备2024000000号-1；留空则前台不显示。
    */
-  githubUrl?: string | null;
   icp?: string | null;
+  /**
+   * 例如：京公网安备 11010502000000 号；留空则前台不显示。
+   */
   policeRecord?: string | null;
+  /**
+   * 页脚版权或说明文案，例如 © 2026 小钥的小站。留空则显示默认文案。
+   */
   footerText?: string | null;
   /**
    * 显示在首页右侧的横向轮播图，建议上传 1200×420 左右的横向图片（约 21:9）。未配置时前台显示默认的三张推广卡片。
@@ -1256,7 +1306,7 @@ export interface SiteSetting {
       }[]
     | null;
   /**
-   * 留空则显示「作品集」
+   * 留空则显示「作品集」。
    */
   worksTitle?: string | null;
   /**
@@ -1267,23 +1317,25 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
+ * 创作工作台上传图片时使用的图床。只有选中的图床配置需要填写，其余配置会自动隐藏。
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "studio-settings".
  */
 export interface StudioSetting {
   id: number;
   /**
-   * 登录用户在创作工作台上传图片时使用的目标图床。
+   * 默认使用本地媒体库，图片会进入「图片」集合并保存到 public/media；切换为第三方图床后，新上传的图片不再占用服务器空间。
    */
   imageBedProvider: 'local' | 'cloudinary' | 'smms';
   cloudinaryCloudName?: string | null;
   cloudinaryApiKey?: string | null;
   /**
-   * 敏感信息，仅管理员可读。
+   * 敏感信息，仅管理员与编辑可读；保存后默认掩码显示，点击「显示」可临时查看。
    */
   cloudinaryApiSecret?: string | null;
   /**
-   * 在 https://sm.ms主页 注册后获取，敏感信息仅管理员可读。
+   * 敏感信息，仅管理员与编辑可读；保存后默认掩码显示，点击「显示」可临时查看。
    */
   smmsToken?: string | null;
   updatedAt?: string | null;
@@ -1298,10 +1350,10 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   tagline?: T;
   description?: T;
   logo?: T;
-  qrImage?: T;
-  qrName?: T;
   contactEmail?: T;
   githubUrl?: T;
+  qrImage?: T;
+  qrName?: T;
   icp?: T;
   policeRecord?: T;
   footerText?: T;

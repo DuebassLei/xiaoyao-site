@@ -9,6 +9,7 @@ export const Media: CollectionConfig = {
   admin: {
     group: '内容',
     defaultColumns: ['filename', 'alt', 'updatedAt'],
+    description: '上传的图片会保存到 public/media，并自动生成缩略图与卡片尺寸。',
   },
   access: {
     read: anyone,

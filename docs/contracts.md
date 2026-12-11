@@ -114,7 +114,14 @@ imports        导入文件：插件自动创建，staticDir=data/imports，仅�
 /privacy                  隐私政策
 /disclaimer               免责声明
 /admin                    Payload 后台
+/admin/content-transfer  后台自定义视图：五类内容单条/多条导入导出（zip 打包；见 docs/content-publisher-design.md 5.4）
 /api/health               健康检查
+/api/publisher/v1/metadata  发布元数据查询（Bearer 发布令牌，只读）
+/api/publisher/v1/entries   发布新增条目（Bearer 发布令牌，默认草稿；见 docs/content-publisher-design.md）
+/api/publisher/v1/entries/{kind}        发布内容多条导出（Bearer 发布令牌，分页，含草稿）
+/api/publisher/v1/entries/{kind}/{slug} 发布内容单条导出（Bearer 发布令牌，含草稿）
+/api/admin-content/export  后台内容导出（admin/editor 会话，POST JSON → zip 下载，限流 10/min）
+/api/admin-content/import  后台内容导入（admin/editor 会话，multipart .md/.zip，一律草稿、冲突跳过，限流 10/min）
 /sitemap.xml              sitemap
 /robots.txt               robots
 ```
@@ -196,6 +203,14 @@ StaticPage
 风格：冷白画布、蓝色主色、浅蓝点缀，黄色只保留在 Logo 和少量暖色标签中；圆角 16~24px、轻阴影、移动端优先。
 
 阅读对比度：正文使用 `--color-body`，次要信息使用 `--color-muted`；在画布、白色、浅蓝和暖色底上均保持 WCAG AA 正文对比度，不使用透明度制造浅色文字。
+
+后台管理约定：
+
+- 后台品牌样式统一写在 `src/app/(payload)/custom.scss`，主色沿用 `--color-primary`。
+- 自定义后台组件放在 `src/components/admin/**`，通过 `src/payload.config.ts` 的 `admin.components` 挂载。
+- 「站点设置」按用途拆成 Tab；「创作设置」按 `imageBedProvider` 条件显示对应配置。
+- 密钥类字段（AppSecret、图床 Secret/Token）必须使用 `SecretText` 掩码组件，不得直接明文平铺。
+- 修改后台组件后必须执行 `npm run generate:importmap`，并随代码提交 `src/app/(payload)/admin/importMap.js`。
 
 ## 8. 合规契约
 

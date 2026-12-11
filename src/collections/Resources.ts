@@ -10,6 +10,7 @@ export const Resources: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['title', 'category', 'featured', 'status', 'sort'],
     group: '资源导航',
+    description: '资源导航条目，发布后展示在 /resources。',
   },
   access: {
     read: publishedOrAdmin,

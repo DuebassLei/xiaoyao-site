@@ -22,6 +22,7 @@
     "data:export": "tsx scripts/data/export.ts",
     "data:import": "tsx scripts/data/import.ts",
     "prompts:import": "tsx scripts/data/import-prompts.ts",
+    "publisher": "tsx scripts/publisher/cli.ts",
     "smoke": "node scripts/qa/smoke.mjs"
   },
   "dependencies": {
