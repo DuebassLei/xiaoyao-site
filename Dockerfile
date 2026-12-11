@@ -22,6 +22,12 @@ ARG NODE_HEAP_MB=768
 #  2) --max-semi-space-size 压小新生代，进一步降低峰值内存；
 #  3) RAYON_NUM_THREADS / UV_THREADPOOL_SIZE 压住 Turbopack(Rust) 与 libuv 的并行线程数；
 #  配合 next.config 的 DOCKER_LOW_MEMORY_BUILD（单 worker + 关闭预渲染 source map）。
+# ISR 页面在 build 时预渲染并读取 SQLite：先建 data 目录并跑迁移建全表（空数据），
+# 否则 libsql 报 ConnectionFailed(...: 14)。真实内容由运行时 ISR / revalidate 刷新。
+RUN mkdir -p data && \
+    PAYLOAD_SECRET=build-time-placeholder \
+    DATABASE_URI=file:./data/payload.db \
+    npm run migrate
 # 构建时只使用占位密钥，运行时由 Compose 注入真实密钥。
 RUN NODE_OPTIONS="--max-old-space-size=${NODE_HEAP_MB} --max-semi-space-size=16" \
     DOCKER_LOW_MEMORY_BUILD=1 \
