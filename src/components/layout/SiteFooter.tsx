@@ -114,15 +114,8 @@ export async function SiteFooter() {
                 href="https://beian.mps.gov.cn"
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-1.5 text-primary transition-colors hover:text-primary-ink"
+                className="text-primary transition-colors hover:text-primary-ink"
               >
-                <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" aria-hidden>
-                  <circle cx="12" cy="12" r="10.5" fill="#c8102e" stroke="#f5b21b" strokeWidth="1.6" />
-                  <path
-                    d="M12 5.6l1.8 3.7 4.1.6-3 2.9.7 4.1L12 15l-3.6 1.9.7-4.1-3-2.9 4.1-.6z"
-                    fill="#f5b21b"
-                  />
-                </svg>
                 {settings.policeRecord}
               </a>
             )}
